@@ -176,14 +176,14 @@ class CalculateScore:
             self.adata_real_path = os.path.join(adata_dir, "adata_real.h5ad")
 
     def compute(self):
-        # Step1: cell-eval 原指标
+        # Step1: Original cell-eval metrics
         adata_pred = sc.read_h5ad(self.adata_pred_path)
         adata_real = sc.read_h5ad(self.adata_real_path)
         if adata_pred.X.dtype != np.float32:
             adata_pred.X = adata_pred.X.astype(np.float32)
         if adata_real.X.dtype != np.float32:
             adata_real.X = adata_real.X.astype(np.float32)
-        # 对齐 pred 到 real perturbation
+        # Align predicted and reference perturbations
         common = set(adata_real.obs[self.pert_col]).intersection(
                 set(adata_pred.obs[self.pert_col]))
         adata_real = adata_real[adata_real.obs[self.pert_col].isin(common)]
@@ -201,10 +201,10 @@ class CalculateScore:
         results, agg_results = evaluator.compute(skip_metrics=["pearson_edistance","clustering_agreement"])
         print(results.head())
         print(agg_results.head())
-        print("✔ cell-eval 原指标完成")
+        print("✔ Original cell-eval metrics completed")
 
-        # Step2: 新指标
-        print(">>> 计算 r2 / delta_r2 / mse / wmse ...")
+        # Step2: Custom metrics
+        print(">>> Computing r2 / delta_r2 / mse / wmse ...")
         real_keys, real_means = grouped_means(adata_real, self.pert_col)
         pred_keys, pred_means = grouped_means(adata_pred, self.pert_col)
         pert_means_real = pd.DataFrame(real_means.T, index=adata_real.var_names, columns=real_keys)
@@ -242,7 +242,7 @@ class CalculateScore:
         avg_row.insert(0, "perturbation", "all_perturbations")
         avg_row.to_csv(os.path.join(self.output_dir, "average_merged_metrics.csv"), index=False)
 
-        print("🎉 完成！结果写入 → average_merged_metrics.csv")
+        print("🎉 Completed! Results saved to average_merged_metrics.csv")
         return merge, avg_row
 
 # --------------------------
@@ -272,24 +272,24 @@ def process_directory(path: Path, method_name: str):
 def parse_args():
     parser = argparse.ArgumentParser(description="Run analysis script.")
 
-    # 批量模式
-    parser.add_argument("--root_dir", type=str, help="主目录 ROOT_DIR（批量处理模式）")
-    parser.add_argument("--output_root", type=str, required=True, help="输出结果主目录 OUTPUT_ROOT")
+    # Batch mode
+    parser.add_argument("--root_dir", type=str, help="Input root directory (batch mode)")
+    parser.add_argument("--output_root", type=str, required=True, help="Output root directory")
 
-    # 单文件模式
-    parser.add_argument("--pred", type=str, help="预测 h5ad 文件路径（单文件模式）")
-    parser.add_argument("--real", type=str, help="真实 h5ad 文件路径（单文件模式）")
+    # Single-pair mode
+    parser.add_argument("--pred", type=str, help="Predicted h5ad file (single-pair mode)")
+    parser.add_argument("--real", type=str, help="Reference h5ad file (single-pair mode)")
 
-    # 可选参数
-    parser.add_argument("--control_pert", type=str, default="non-targeting", help="对照组名称")
-    parser.add_argument("--pert_col", type=str, default="target_gene", help="扰动基因列名")
-    parser.add_argument("--num_threads", type=int, default=64, help="使用的线程数")
+    # Optional arguments
+    parser.add_argument("--control_pert", type=str, default="non-targeting", help="Control group label")
+    parser.add_argument("--pert_col", type=str, default="target_gene", help="Perturbation column name")
+    parser.add_argument("--num_threads", type=int, default=64, help="Number of threads")
 
     args = parser.parse_args()
 
-    # 输入模式检查
+    # Validate the input mode
     if args.root_dir is None and (args.pred is None or args.real is None):
-        parser.error("必须提供 --root_dir（批量模式）或同时提供 --pred 和 --real（单文件模式）")
+        parser.error("Provide --root_dir (batch mode) or both --pred and --real (single-pair mode)")
 
     return args
 
@@ -304,7 +304,7 @@ if __name__ == "__main__":
     PERT_COL = args.pert_col
     NUM_THREADS = args.num_threads
 
-    # 单文件模式
+    # Single-pair mode
     if args.root_dir is None:
         pred_path = Path(args.pred)
         real_path = Path(args.real)
@@ -313,7 +313,7 @@ if __name__ == "__main__":
         output_dir.mkdir(parents=True, exist_ok=True)
 
         cs = CalculateScore(
-            adata_dir="",  # 不使用目录模式
+            adata_dir="",  # Directory mode is not used
             output_dir=str(output_dir),
             control_pert=CONTROL_PERT,
             pert_col=PERT_COL,
@@ -323,7 +323,7 @@ if __name__ == "__main__":
         )
         cs.compute()
 
-    # 批量目录模式
+    # Batch directory mode
     else:
         ROOT_DIR = args.root_dir
         root = Path(ROOT_DIR)
