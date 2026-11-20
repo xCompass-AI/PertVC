@@ -10,38 +10,34 @@ Usage:
 import argparse
 import numpy as np
 import pandas as pd
+import scanpy as sc
 import anndata as ad
 import scipy.sparse as sp
 from pathlib import Path
 
 
 def normalize_log1p(adata: ad.AnnData, target_sum: float = 1e4) -> ad.AnnData:
-    """Normalize each cell to target_sum counts, then apply log1p."""
-    X = adata.X
-    if sp.issparse(X):
-        row_sums = np.asarray(X.sum(axis=1)).ravel()
-        # Avoid division by zero
-        row_sums[row_sums == 0] = 1
-        scale = target_sum / row_sums
-        X = X.multiply(scale[:, None])
-    else:
-        row_sums = X.sum(axis=1, keepdims=True)
-        row_sums[row_sums == 0] = 1
-        X = X / row_sums * target_sum
+    """Return a copy with library-size normalization followed by natural log1p.
 
-    if sp.issparse(X):
-        X.data = np.log1p(X.data)
-    else:
-        X = np.log1p(X)
-
+    For a nonempty row with library size L, gene count c becomes
+    log(1 + c * target_sum / L). An all-zero row stays zero. In the batch
+    pipeline, L is the total over genes retained after reference alignment.
+    """
+    if not np.isfinite(target_sum) or target_sum <= 0:
+        raise ValueError("target_sum must be positive and finite")
     adata = adata.copy()
-    adata.X = X
+    if sp.issparse(adata.X):
+        adata.X = adata.X.tocsr()
+    sc.pp.normalize_total(adata, target_sum=target_sum)
+    sc.pp.log1p(adata)
     return adata
 
 
 def load_parquet(expr_path: Path, obs_path: Path = None, var_path: Path = None) -> ad.AnnData:
     df = pd.read_parquet(expr_path)
-    # Interpret rows as cells and columns as genes
+    # Metadata is paired with the expression matrix by position. If supplied,
+    # obs rows must follow the cell order and var rows must follow the gene
+    # order in the Parquet matrix. Without sidecars, use its axis labels.
     obs = pd.read_parquet(obs_path) if obs_path and obs_path.exists() else pd.DataFrame(index=df.index)
     var = pd.read_parquet(var_path) if var_path and var_path.exists() else pd.DataFrame(index=df.columns)
     X = sp.csr_matrix(df.values)
