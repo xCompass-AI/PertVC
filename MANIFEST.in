@@ -1,2 +1,2 @@
-include uv.lock
+include uv.lock CITATION.cff LICENSE
 recursive-include data_preprocess *.py README.md

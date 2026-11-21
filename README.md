@@ -106,6 +106,39 @@ uv run --locked pertvc-drf --data_dir /path/to/cohorts \
 
 Within each target, the positive baseline compares two disjoint, equally sized subsets of observed cells. The negative baseline uses the cell-weighted global mean from the prediction subsets. Both include the same observed controls. DRF is `(positive − negative) / (ideal − negative)`. The ideal is zero for error metrics and one for the other retained metrics. Each dataset gets a `DRF.csv` alongside its baseline tables. The combined table is `DRF_summary.csv`. For metric exclusions and handling of missing scores or near-zero denominators, see the implementation. [DRF definition](pertvc/metrics/calculate_drf.py)
 
+## Reproduce GEARS and STATE
+
+The adapters in `reproduce/` run the published GEARS implementation and Arc's STATE **transition** model. The upstream model code comes from the versions in `uv.lock`. Run these examples from the source checkout with the shared project environment. [GEARS source](https://github.com/snap-stanford/GEARS) · [STATE source](https://github.com/ArcInstitute/state)
+
+**Prepare the comparison.** Choose one prepared H5AD, one cell type, and disjoint validation and test targets present in that cell type. All other targets train the models. Use single-gene perturbation labels, at least two observations per fitting condition, and enough training cells for a full GEARS batch. Replace the example symbols with targets in your data.
+
+```sh
+cohort=../runs/comparison/cohort
+uv run --locked python -m reproduce.prepare --input /path/to/prepared.h5ad \
+  --cell-type ARC_H1 --val KAT2A USP22 --test STAT1 STX4 --output "$cohort"
+```
+
+Preparation writes the ordered panel and STATE embeddings in `cohort.h5ad`, the target lists in `targets.json`, and the observed test cells and controls in `adata_real.h5ad`. Its `split.toml` can also be passed to `pertvc-train`. The TOML records the absolute cohort path. Recreate it if you relocate the cohort. Choose a fresh output directory for each run.
+
+**Train and predict.** GEARS selects the model with the lowest validation MSE on the top 20 differentially expressed genes. Its first run downloads upstream Gene Ontology assets into the run directory. Targets must belong to its graph. For a panel-specific graph, pass `--panel-graph`; `--gene2go` accepts a local upstream `gene2go_all.pkl`. STATE uses its packaged model configuration, the same prepared STATE embeddings, and the supplied perturbation features. It decodes gene expression from its final checkpoint.
+
+```sh
+uv run --locked python -m reproduce.gears --cohort "$cohort" \
+  --output ../runs/comparison/gears --epochs 20 --seed 42
+uv run --locked python -m reproduce.state --cohort "$cohort" \
+  --pert-features /path/to/perturbation-features.pt \
+  --output ../runs/comparison/state --steps 40000 --seed 42
+```
+
+**Score the shared holdout.** Each adapter writes a model under `model/` and per-cell predictions in `adata_pred.h5ad`. Treated rows use sampled control cells and the requested perturbation. Both outputs retain the observed controls, reference row order, and gene order. For log-expression scoring, negative decoder estimates are floored at zero in `X`. When flooring occurs, `layers["raw_prediction"]` preserves the original estimates. The adapters support the single-gene, single-cell-type comparison shown here.
+
+```sh
+for method in gears state; do
+  uv run --locked pertvc-metrics --pred "../runs/comparison/$method/adata_pred.h5ad" \
+    --real "$cohort/adata_real.h5ad" --output_root "../runs/comparison/$method/scores"
+done
+```
+
 ## Tests
 
 ```sh
@@ -116,3 +149,12 @@ uv run --locked python -m unittest discover -s tests -p test_generation.py
 ## Provenance
 
 This extraction removes unused model branches, cluster-specific paths, and experiment tracking hooks. Removing unused layers changes the seed-based initialization sequence and checkpoint layout. VCCompass builds on State by Abhinav Adduri, Yusuf Roohani, Noam Teyssier, Rajesh Ilango, and Dhruv Gautam. Its README identifies the State-derived code as CC BY-NC-SA 4.0. Cite State alongside the PertVC work when using this implementation. [State paper](https://arcinstitute.org/manuscripts/State) · [License](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+## License and citation
+
+PertVC source code and documentation are licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. Retain attribution and identify modifications when sharing adaptations. The GEARS implementation is distributed upstream under MIT. Arc distributes STATE model weights and covered outputs under its model license and acceptable use policy. Dataset providers specify the terms for their datasets. [PertVC license](LICENSE) · [GEARS license](https://github.com/snap-stanford/GEARS/blob/master/LICENSE) · [STATE model terms](https://github.com/ArcInstitute/state/blob/main/MODEL_LICENSE.md) · [Acceptable use policy](https://github.com/ArcInstitute/state/blob/main/MODEL_ACCEPTABLE_USE_POLICY.md)
+
+Cite **xCompass-AI, PertVC (software)** with the repository URL and the commit used. GitHub can export the software citation from the citation file. Cite the source dataset and the relevant method papers alongside benchmark results. [Software citation](CITATION.cff)
+
+- **GEARS.** Roohani, Huang and Leskovec. *Predicting transcriptional outcomes of novel multigene perturbations with GEARS*. Nature Biotechnology 42, 927–935 (2024). [Paper](https://doi.org/10.1038/s41587-023-01905-6)
+- **STATE.** *Predicting cellular responses to perturbation across diverse contexts with State*. Cite this work when using STATE embeddings or the STATE transition baseline. [Manuscript](https://arcinstitute.org/manuscripts/State)

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software and record the Git commit used for your analysis."
+type: software
+title: PertVC
+authors:
+  - name: xCompass-AI
+repository-code: "https://github.com/xCompass-AI/PertVC"
+license: CC-BY-NC-SA-4.0
