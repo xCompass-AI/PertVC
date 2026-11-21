@@ -6,7 +6,6 @@ import pandas as pd
 import scanpy as sc
 from scipy import sparse
 
-
 PERT_COL = "target_gene"
 CONTROL_NAME = "non-targeting"
 
@@ -70,7 +69,10 @@ def generate_mean_tech_duplicate(data_path, out_dir, seed=42, normalization="aut
     )
     ad_pred_mean = sc.AnnData(X=mean_matrix, obs=mean_obs, var=adata.var.copy())
 
-    for method, prediction in (("mean", ad_pred_mean), ("tech_duplicate", ad_pred_tech)):
+    for method, prediction in (
+        ("mean", ad_pred_mean),
+        ("tech_duplicate", ad_pred_tech),
+    ):
         method_dir = out_dir / method
         method_dir.mkdir(parents=True, exist_ok=True)
         sc.concat([prediction, adata_ctrl], index_unique=None).write_h5ad(
@@ -88,11 +90,15 @@ def generate_mean_tech_duplicate(data_path, out_dir, seed=42, normalization="aut
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build positive and negative baselines.")
+    parser = argparse.ArgumentParser(
+        description="Build positive and negative baselines."
+    )
     parser.add_argument("--data_path", type=Path, required=True)
     parser.add_argument("--output_dir", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--normalization", choices=("auto", "counts", "log1p"), default="auto")
+    parser.add_argument(
+        "--normalization", choices=("auto", "counts", "log1p"), default="auto"
+    )
     args = parser.parse_args()
     generate_mean_tech_duplicate(
         args.data_path, args.output_dir, args.seed, args.normalization

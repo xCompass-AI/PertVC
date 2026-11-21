@@ -20,3 +20,16 @@ local_outputs/
 *.log
 *.pid
 *.zip
+
+# Generated weights and run outputs
+*.ckpt
+*.safetensors
+runs/
+predictions/
+*.pt
+*.torch
+*.egg-info/
+build/
+dist/
+lightning_logs/
+wandb/

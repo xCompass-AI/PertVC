@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pertvc"
+version = "0.1.0"
+description = "Train, generate, and evaluate single-cell perturbation response predictions"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "anndata",
+    "arc-state==0.9.32",
+    "cell-eval==0.8.2",
+    "cell-load==0.8.6",
+    "dask[array]",
+    "geomloss==0.2.6",
+    "h5py",
+    "huggingface-hub",
+    "lightning==2.5.5",
+    "numpy",
+    "omegaconf",
+    "pandas<3",
+    "pyarrow",
+    "scanpy",
+    "scipy",
+    "torch==2.7.1",
+    "transformers==4.52.3",
+]
+
+[project.optional-dependencies]
+cuda = ["triton==3.3.1; platform_system == 'Linux' and platform_machine == 'x86_64'"]
+
+[project.scripts]
+pertvc-train = "pertvc.train:main"
+pertvc-generate = "pertvc.generate:main"
+pertvc-metrics = "pertvc.metrics.calculate_metrics:main"
+pertvc-drf = "pertvc.metrics.run_local_pipeline:main"
+
+[tool.setuptools.packages.find]
+include = ["pertvc", "pertvc.*"]
+
+[tool.setuptools.package-data]
+"pertvc.configs" = ["*.toml"]
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true

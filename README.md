@@ -1,33 +1,118 @@
 # PertVC
 
-Python utilities for evaluating single-cell perturbation predictions and calculating DRF from positive and negative baselines.
+PertVC predicts single-cell responses to perturbations from control-cell embeddings and perturbation features. Model definitions and conditional losses live in `pertvc/models/`, split templates in `pertvc/configs/`, Lightning hooks in `pertvc/callbacks/`, and evaluation code in `pertvc/metrics/`. Preprocessing scripts live in `data_preprocess/`.
 
-## Packages
+## Environment
 
-| Package | Purpose | Documentation |
-| --- | --- | --- |
-| `drf_calculator_package` | Construct baselines, evaluate their metrics, and calculate DRF | [DRF calculation](./drf_calculator_package/README.md) |
-| `metrics_calculator_package` | Evaluate existing predicted and reference expression datasets | [Metrics calculation](./metrics_calculator_package/README.md) |
-
-Both packages contain Python scripts and can be used independently. No notebooks, input datasets, or generated results are included.
-
-## Getting Started
-
-Use Python 3.11 and activate your intended Python environment. For the full DRF workflow, start from the repository root:
+Run all commands from the repository root. A single uv project installs the STATE encoder, PertVC, and the evaluation tools into `.venv`. The lockfile specifies the resolved dependencies for Python 3.11 and 3.12. The examples use Python 3.12.
 
 ```sh
-cd drf_calculator_package
-python -m pip install -r requirements-local.txt
+uv sync --locked --python 3.12
 ```
 
-Then follow the package README to provide input data and run the pipeline. To evaluate existing predictions without building baselines, use `metrics_calculator_package` instead.
+## Preprocess expression data
 
-Installing cell-eval requires Git and an internet connection. Example paths in the documentation are relative to the selected package directory. Dependencies are not version-pinned; use the original experiment environment when strict reproducibility is required.
+Start with raw counts in H5AD format, an ordered gene panel, and a pretrained STATE checkpoint. Preprocessing aligns and sums counts by gene symbol, normalizes each cell to the requested library size, applies log1p, and writes embeddings to `obsm["X_state"]`. The preprocessing guide includes the model download, a sample run, the output schema, and verification commands. [Preprocessing guide](data_preprocess/README.md)
 
-## Baseline Overview
+## Train a model
 
-- **Positive baseline:** equally sized, nonoverlapping subsets of experimental cells from the same perturbation, treated as technical duplicates.
-- **Negative baseline:** a shared global expression mean calculated only from prediction subsets, without using held-out reference cells.
-- **DRF:** `(positive_score - negative_score) / (ideal_score - negative_score)`, using the metric-specific ideal values documented in the DRF package.
+Prepare the following inputs outside the checkout.
 
-See the package documentation for preprocessing requirements, implementation details, and limitations.
+- AnnData files with expression in `X` (dense or CSR, on the same normalized log-expression scale and in identical gene order across files), dense cell embeddings in `obsm["X_state"]`, and categorical `obs` columns `target_gene`, `cell_type`, and `batch_var`. The control label is `non-targeting`.
+- A Torch `.pt` dictionary mapping perturbation names to equal-length feature vectors. The reference launcher uses combined GenePT, DepMap CRISPR, and ESM features. Supply vectors for the intended targets. The loader assigns zeros to missing names.
+- A copy of the split for your recipe. Use `pertvc/configs/new-baseline-split.toml` for the five-file, 200-gene baseline or `pertvc/configs/final-split.toml` for the six-file final run. Replace the entries in `datasets.full` with absolute paths to your files. Keep the listed order because it affects sampling. The template retains the reference ARC_H1 holdout. Use a separate split file for other datasets.
+
+```sh
+uv run --locked pertvc-train --split /path/to/split.toml \
+  --pert-features /path/to/perturbation-features.pt \
+  --output ../runs/pertvc-seed42
+```
+
+Each run writes its arguments, gene order, package versions, split, local logs, periodic checkpoints, and `final.ckpt` to the specified new directory. Training uses a validation loader only when the split supplies validation cells. Keep the test split for final evaluation.
+
+## Training recipes and backbone ablation
+
+| `--preset` | Reference launcher | Decoder | CondLoss sign targets |
+| --- | --- | --- | --- |
+| `new-baseline` | `scripts/zq.sh` | MLP with widths 1024, 1024, 512 | Three logits per gene. Mean-expression shifts at or beyond ±0.065 receive signed labels. |
+| `hhx-final` (default) | `scripts/final/final-feng-42.sh` | Five residual MLP blocks of width 2058 | Seven logits per gene. Thresholds 0.05 and 0.08 assign offsets ±1 and ±3. The archived eight-channel branch skips ±2. |
+
+Both recipes predict one magnitude per gene. The training loss is embedding energy distance plus 10 times sign classification loss plus magnitude energy distance. Both use 128 cells per group, 16 groups per batch, seed 42, and 40,000 Adam steps by default. [New baseline](https://github.com/xCompass-AI/VCCompass/tree/0300a0f39589f6d1968da40ab7a4fe189531320e) · [hhx final](https://github.com/xCompass-AI/VCCompass/tree/325234f04b78ef373aaac4263dfbf92828bf71a6)
+
+Run the backbone comparison with the same split, perturbation features, and preset. Supply a new output directory for each run.
+
+```sh
+for backbone in unet llama; do
+  uv run --locked pertvc-train --preset new-baseline --backbone "$backbone" \
+    --split /path/to/new-baseline-split.toml \
+    --pert-features /path/to/perturbation-features.pt \
+    --output "../runs/new-baseline-$backbone"
+done
+```
+
+The U-Net treats cells as channels and applies convolution and attention over projected features. The historical Llama treats cells as tokens, uses eight bidirectional attention layers with twelve heads and disables rotary positions. Its output projection adds the control embedding and passes through the original bottleneck. The comparison therefore includes the readout change introduced with the U-Net substitution. [Backbone change](https://github.com/xCompass-AI/VCCompass/commit/5885701dca8e8771ef00134a60669d8abfaa754d)
+
+Validation logs full-epoch PDS by cell type and their unweighted mean. The score ranks each predicted perturbation pseudobulk against observed pseudobulks by L1 distance with its target gene excluded. Both reference split templates specify only a test holdout. To log PDS during training, declare a separate `val` split in your TOML.
+
+## Generate predictions
+
+Use a PertVC checkpoint and the perturbation feature dictionary used for training. The input H5AD may contain treated cells. Generation selects the observed non-targeting controls and processes each cell type separately. The ordered gene panel and STATE embedding width must match the checkpoint.
+
+```sh
+uv run --locked pertvc-generate --checkpoint ../runs/pertvc-seed42/final.ckpt \
+  --input /path/to/prepared.h5ad --pert-features /path/to/perturbation-features.pt \
+  --targets STAT1 KAT2A --output ../predictions/responses.h5ad
+```
+
+The output contains each observed control once and one predicted log-expression row per control and target. `obs["source_control"]` records the original barcode. Partial groups are padded for inference and trimmed on output. The command uses CUDA when available. Pass `--device cpu` for CPU inference. Peak host memory grows with the number of controls and requested targets for one cell type.
+
+## Validation metrics and DRF
+
+The default validation pass logs loss and PDS. Add `--validation-metrics metrics` to the training command for cell-eval and custom expression metrics, or `--validation-metrics full --metric-threads 4` to include DRF. Both modes require an explicit validation split. Each source and cell type is evaluated separately on its unique validation rows. Each cohort needs at least two controls and two held-out targets. Supply at least two observed cells per target for metrics and four per target for DRF's disjoint half-splits.
+
+Each validation pass writes predictions, per-target scores and averages under `<run>/validation/step-<step>/cohort-<index>/`. The cohort manifest identifies the source and cell type. Baselines and DRF tables are computed once per cohort under `<run>/validation/reference/`. Lightning logs model scores under `val/cohort-<index>/metrics/` and reference DRF under `val/cohort-<index>/drf/`. DRF measures the separation of technical-duplicate and global-mean baselines for a given metric.
+
+## Expression scale
+
+`PertVC.expression` combines the decoded magnitude and direction with the control expression. For the optional baseline UMI scaling, supply the external `scaled_log6_linear2x.csv` table and one perturbation name per row.
+
+```python
+from pertvc.normalization import scale_expression
+
+scaled = scale_expression(expression, perturbation_names, scale_csv, output_space="log1p")
+```
+
+The baseline commit appends the log1p-scaled row to the output list before assigning `expm1(row)` to a local variable. As written, the saved output is log1p-scaled. Choose `output_space="counts"` for the count-space transformation described in the notes. Use the same scale for both arms of a comparison. [Normalization source](https://github.com/xCompass-AI/VCCompass/blob/0300a0f39589f6d1968da40ab7a4fe189531320e/src/state/_cli/_tx/_norm.py) · [Reference UMI table](https://github.com/xCompass-AI/VCCompass/blob/0300a0f39589f6d1968da40ab7a4fe189531320e/scaled_log6_linear2x.csv)
+
+## Evaluate predictions
+
+To score one pair, supply predicted and observed log-normalized H5AD files with identical gene order, matching perturbation labels, and observed controls. Use `--pert_col` and `--control_pert` to override the defaults of `target_gene` and `non-targeting`.
+
+```sh
+uv run --locked pertvc-metrics --pred ../predictions/responses.h5ad \
+  --real /path/to/reference.h5ad --output_root ../evaluation/metrics --num_threads 4
+```
+
+The output directory uses the prediction filename stem. It contains `merged_metrics.csv` with per-target scores and `average_merged_metrics.csv` with their means. Alongside cell-eval scores, PertVC reports MSE, differential-expression-weighted MSE, and the custom R² and delta R² defined in the scorer. For batch evaluation, pass `--root_dir` containing pairs named `adata_pred.h5ad` and `adata_real.h5ad`. [Metric definitions](pertvc/metrics/calculate_metrics.py)
+
+## Calculate reference DRF
+
+Place the observed H5AD files for evaluation directly inside a data directory. Choose `--normalization counts` for raw counts or `--normalization log1p` for previously normalized log-expression.
+
+```sh
+uv run --locked pertvc-drf --data_dir /path/to/cohorts \
+  --output_root ../evaluation/drf --normalization log1p --threads 4
+```
+
+Within each target, the positive baseline compares two disjoint, equally sized subsets of observed cells. The negative baseline uses the cell-weighted global mean from the prediction subsets. Both include the same observed controls. DRF is `(positive − negative) / (ideal − negative)`. The ideal is zero for error metrics and one for the other retained metrics. Each dataset gets a `DRF.csv` alongside its baseline tables. The combined table is `DRF_summary.csv`. For metric exclusions and handling of missing scores or near-zero denominators, see the implementation. [DRF definition](pertvc/metrics/calculate_drf.py)
+
+## Tests
+
+```sh
+uv run --locked python -m unittest discover -s tests
+uv run --locked python -m unittest discover -s tests -p test_generation.py
+```
+
+## Provenance
+
+This extraction removes unused model branches, cluster-specific paths, and experiment tracking hooks. Removing unused layers changes the seed-based initialization sequence and checkpoint layout. VCCompass builds on State by Abhinav Adduri, Yusuf Roohani, Noam Teyssier, Rajesh Ilango, and Dhruv Gautam. Its README identifies the State-derived code as CC BY-NC-SA 4.0. Cite State alongside the PertVC work when using this implementation. [State paper](https://arcinstitute.org/manuscripts/State) · [License](https://creativecommons.org/licenses/by-nc-sa/4.0/)

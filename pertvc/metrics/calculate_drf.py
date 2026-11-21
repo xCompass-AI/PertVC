@@ -4,9 +4,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 METRIC_FILE = "average_merged_metrics.csv"
-SMALL_GOOD_METRICS = {"mse", "mae", "mse_delta", "mae_delta", "custom_mse", "custom_wmse"}
+SMALL_GOOD_METRICS = {
+    "mse",
+    "mae",
+    "mse_delta",
+    "mae_delta",
+    "custom_mse",
+    "custom_wmse",
+}
 DROP_METRICS = {"pr_auc", "r2", "delta_r2", "adj_r2"}
 
 
@@ -46,7 +52,9 @@ def calculate_drf(positive_metrics, negative_metrics, output_path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Calculate DRF from baseline average metrics.")
+    parser = argparse.ArgumentParser(
+        description="Calculate DRF from baseline average metrics."
+    )
     parser.add_argument("--positive_metrics", type=Path, required=True)
     parser.add_argument("--negative_metrics", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

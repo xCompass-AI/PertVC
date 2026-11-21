@@ -1,0 +1,16 @@
+# Replace each absolute path with the corresponding file from the 200-gene recipe.
+[datasets]
+full = "{/path/to/data/competition_train.h5, /path/to/data/jurkat.h5,/path/to/data/k562_gwps.h5,/path/to/data/k562.h5,/path/to/data/rpe1.h5}"
+
+[training]
+full = "train"
+
+[fewshot."full.ARC_H1"]
+test = [
+    'STX4', 'HAT1', 'RNF20', 'NREP', 'PMS1', 'MED12', 'STAT6', 'NDUFB4', 'SSBP1',
+    'CAST', 'TAF13', 'KAT2A', 'EWSR1', 'CHMP3', 'SIX4', 'HSBP1', 'NIT1', 'TRAPPC6A',
+    'CLDN7', 'SV2A', 'PTPN1', 'NCK2', 'OXCT1', 'MAPKAPK2', 'TET1', 'SMAGP', 'ZNF593',
+    'LZTR1', 'KIF20A', 'ACVR1B', 'ZNF286A', 'TWF2', 'CENPO', 'EPHB4', 'TXNDC9',
+    'USP22', 'TADA1', 'PBX1', 'DNAJA3', 'CLDN6', 'WSB2', 'SMARCA5', 'STAT1',
+    'TAZ', 'CASP2', 'ANTXR1', 'IRF3', 'SLC39A6', 'SALL4', 'CASP3'
+]

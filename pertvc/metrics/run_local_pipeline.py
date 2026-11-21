@@ -1,44 +1,33 @@
 import argparse
-import os
 from pathlib import Path
-import subprocess
-import sys
 
 import pandas as pd
 
-from calculate_drf import METRIC_FILE, calculate_drf
-from positive_negative_model import generate_mean_tech_duplicate
+from .calculate_drf import METRIC_FILE, calculate_drf
+from .calculate_metrics import CalculateScore
+from .positive_negative_model import generate_mean_tech_duplicate
 
-
-PROJECT_DIR = Path(__file__).resolve().parent
 EXCLUDE_FILES = {"GSE133344_processed.h5"}
 DATASET_NAME_MAP = {"competition_train": "h1"}
 
 
 def run_metrics(dataset_dir, threads):
-    child_env = os.environ.copy()
-    child_env["PYTHONUTF8"] = "1"
-    child_env["PYTHONIOENCODING"] = "utf-8"
-    subprocess.run(
-        [
-            sys.executable,
-            str(PROJECT_DIR / "calculate_metrics.py"),
-            "--root_dir", str(dataset_dir),
-            "--output_root", str(dataset_dir),
-            "--num_threads", str(threads),
-        ],
-        check=True,
-        env=child_env,
-    )
+    for method in ("tech_duplicate", "mean"):
+        path = dataset_dir / method
+        CalculateScore(adata_dir=path, output_dir=path, num_threads=threads).compute()
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build baselines, compute metrics and DRF; no plots.")
+    parser = argparse.ArgumentParser(
+        description="Build baselines, compute metrics and DRF; no plots."
+    )
     parser.add_argument("--data_dir", type=Path, required=True)
     parser.add_argument("--output_root", type=Path, required=True)
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--normalization", choices=("auto", "counts", "log1p"), default="auto")
+    parser.add_argument(
+        "--normalization", choices=("auto", "counts", "log1p"), default="auto"
+    )
     parser.add_argument("--skip_baselines", action="store_true")
     parser.add_argument("--skip_metrics", action="store_true")
     args = parser.parse_args()
@@ -47,10 +36,14 @@ def main():
     if args.threads < 1:
         parser.error("--threads must be positive")
     if args.skip_metrics and not args.skip_baselines:
-        parser.error("--skip_metrics requires --skip_baselines to avoid mixing old metrics with new data")
+        parser.error(
+            "--skip_metrics requires --skip_baselines to avoid mixing old metrics with new data"
+        )
     data_files = [
-        path for path in sorted(args.data_dir.iterdir())
-        if path.is_file() and path.suffix.lower() in {".h5", ".h5ad"}
+        path
+        for path in sorted(args.data_dir.iterdir())
+        if path.is_file()
+        and path.suffix.lower() in {".h5", ".h5ad"}
         and path.name not in EXCLUDE_FILES
     ]
     if not data_files:
@@ -69,7 +62,11 @@ def main():
             )
         else:
             for method in ("mean", "tech_duplicate"):
-                filenames = (METRIC_FILE,) if args.skip_metrics else ("adata_pred.h5ad", "adata_real.h5ad")
+                filenames = (
+                    (METRIC_FILE,)
+                    if args.skip_metrics
+                    else ("adata_pred.h5ad", "adata_real.h5ad")
+                )
                 for filename in filenames:
                     required_path = dataset_dir / method / filename
                     if not required_path.is_file():
