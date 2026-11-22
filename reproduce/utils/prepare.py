@@ -18,6 +18,11 @@ def main():
     parser.add_argument("--cell-type", required=True)
     parser.add_argument("--val", nargs="+", required=True)
     parser.add_argument("--test", nargs="+", required=True)
+    parser.add_argument(
+        "--expression-only",
+        action="store_true",
+        help="Prepare a cohort without STATE embeddings",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     src = ad.read_h5ad(args.input, backed="r")
@@ -50,23 +55,24 @@ def main():
     if not genes.is_unique or not a.n_vars:
         parser.error("Provide a nonempty panel of unique gene symbols")
     x = sparse.csr_matrix(a.X, dtype=np.float32)
-    emb = np.asarray(a.obsm["X_state"], dtype=np.float32)
-    if (
-        not np.isfinite(x.data).all()
-        or (x.data < 0).any()
-        or not np.isfinite(emb).all()
-    ):
-        parser.error("Provide finite STATE embeddings and nonnegative log-expression")
+    embeddings = {}
+    if not args.expression_only:
+        embeddings["X_state"] = np.asarray(a.obsm["X_state"], dtype=np.float32)
+        if not np.isfinite(embeddings["X_state"]).all():
+            parser.error("Provide finite STATE embeddings")
+    if not np.isfinite(x.data).all() or (x.data < 0).any():
+        parser.error("Provide finite nonnegative log-expression")
     panel = pd.DataFrame(
         {"gene_name": genes.to_numpy()}, index=pd.Index(genes, name=None)
     )
-    cohort = ad.AnnData(x, obs=obs, var=panel, obsm={"X_state": emb})
+    cohort = ad.AnnData(x, obs=obs, var=panel, obsm=embeddings)
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     path = out / "cohort.h5ad"
-    cohort.write_h5ad(path)
     reference = cohort[obs.target_gene.isin(test | {CONTROL})].copy()
-    reference.write_h5ad(out / "adata_real.h5ad")
+    with ad.settings.override(allow_write_nullable_strings=True):
+        cohort.write_h5ad(path)
+        reference.write_h5ad(out / "adata_real.h5ad")
     split = {"train": train, "val": sorted(val), "test": sorted(test)}
     (out / "targets.json").write_text(json.dumps(split, indent=2) + "\n")
     key = json.dumps("full." + args.cell_type)

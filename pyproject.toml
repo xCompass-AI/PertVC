@@ -26,7 +26,11 @@ state = [
     "transformers==4.52.3",
 ]
 metrics = ["cell-eval==0.8.2", "scanpy"]
-reproduce = ["pertvc[gears,linear,metrics,state]"]
+contextmean = []
+scgpt = ["torch==2.7.1"]
+stamp = ["torch==2.7.1", "matplotlib"]
+scfoundation = ["torch==2.7.1", "torch-geometric>=2.6,<3", "einops", "local-attention"]
+reproduce = ["pertvc[contextmean,gears,linear,metrics,scfoundation,scgpt,stamp,state]"]
 train = [
     "dask[array]",
     "cell-load==0.8.6",
@@ -49,8 +53,13 @@ include = ["pertvc", "pertvc.*", "reproduce", "reproduce.*"]
 
 [tool.setuptools.package-data]
 "pertvc.configs" = ["*.toml"]
+"reproduce" = ["README.md"]
 "reproduce.linear" = ["*.R", "README.md"]
 "reproduce.gears" = ["README.md"]
+"reproduce.contextmean" = ["README.md"]
+"reproduce.scgpt" = ["README.md"]
+"reproduce.scfoundation" = ["README.md"]
+"reproduce.stamp" = ["README.md"]
 "reproduce.state" = ["README.md"]
 
 [[tool.uv.index]]

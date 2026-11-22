@@ -12,7 +12,11 @@ Run from the repository root with Python 3.11 or 3.12. The base installation con
 | `gears` | GEARS, PyTorch and PyTorch Geometric. |
 | `state` | Arc's STATE transition model and its dependencies, including cell-eval. |
 | `metrics` | Expression scoring and DRF. Combine with a model extra to score its predictions. |
-| `reproduce` | All three baseline adapters and scoring. Linear also requires `Rscript` on PATH. |
+| `scgpt` | Pretrained scGPT perturbation fine-tuning. |
+| `scfoundation` | Frozen scFoundation gene decoder and GEARS head. |
+| `stamp` | Three-task STAMP model using scGPT gene embeddings. |
+| `contextmean` | Per-context mean of training perturbations, using the base H5AD dependencies. |
+| `reproduce` | All seven baseline adapters and scoring. Linear also requires `Rscript` on PATH. |
 | `train` | PertVC training and checkpoint-based generation. Add `metrics` for expression-based validation. |
 | `preprocess` | Raw data normalization, Parquet support and STATE embedding generation. |
 
@@ -131,14 +135,22 @@ Each guide covers environment setup, input preparation, model-specific settings,
 | GEARS | [GO graph, training and held-out inference](reproduce/gears/README.md) |
 | STATE | [Transition model, target features and expression decoding](reproduce/state/README.md) |
 | Linear | [R PCA and ridge regression for single-gene perturbations](reproduce/linear/README.md) |
+| scGPT | [Pretrained perturbation generator](reproduce/scgpt/README.md) |
+| scFoundation | [Frozen decoder and GEARS head](reproduce/scfoundation/README.md) |
+| STAMP | [scGPT embeddings and DEG-supervised prediction](reproduce/stamp/README.md) |
+| ContextMean | [Context-specific training means](reproduce/contextmean/README.md) |
 
-Shared cohort preparation and H5AD export live in `reproduce/utils/`. The preparation command writes `cohort.h5ad`, `targets.json`, `adata_real.h5ad` and a `split.toml` with the absolute cohort path. Recreate the split if you move the cohort. For all three adapters, `adata_pred.h5ad` matches the reference cell and gene order and retains the observed controls. Negative estimates are floored at zero in `X`. When flooring occurs, `layers["raw_prediction"]` contains the original predictions.
+For the four new adapters, use the shared recipes for the H1 single-cell-line and multi-cell-line comparisons and the Norman combination subsets. [Figure 2 experiment guide](reproduce/README.md)
+
+Shared cohort preparation and H5AD export live in `reproduce/utils/`. The preparation command writes `cohort.h5ad`, `targets.json`, `adata_real.h5ad` and a `split.toml` with the absolute cohort path. Recreate the split if you move the cohort. For all adapters, `adata_pred.h5ad` matches the reference cell and gene order and retains the observed controls. Negative estimates are floored at zero in `X`. When flooring occurs, `layers["raw_prediction"]` contains the original predictions.
 
 ## Tests
 
 ```sh
 uv run --locked --extra train --extra metrics python -m unittest discover -s tests
 uv run --locked --extra train python -m unittest discover -s tests -p test_generation.py
+uv run --locked python -m unittest discover -s tests -p test_four_baselines.py \
+  -k test_single_multi_context_and_combination_holdouts
 ```
 
 ## Provenance
