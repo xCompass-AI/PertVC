@@ -1909,58 +1909,106 @@ source = { editable = "." }
 dependencies = [
     { name = "anndata", version = "0.12.19", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "anndata", version = "0.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "arc-state" },
-    { name = "cell-eval" },
-    { name = "cell-gears" },
-    { name = "cell-load" },
-    { name = "dask", extra = ["array"] },
-    { name = "geomloss" },
-    { name = "h5py" },
-    { name = "huggingface-hub" },
-    { name = "lightning" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "omegaconf" },
     { name = "pandas" },
-    { name = "pyarrow" },
-    { name = "scanpy", version = "1.11.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scanpy", version = "1.12.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "torch" },
-    { name = "torch-geometric" },
-    { name = "transformers" },
 ]
 
 [package.optional-dependencies]
 cuda = [
     { name = "triton", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
+gears = [
+    { name = "cell-gears" },
+    { name = "torch" },
+    { name = "torch-geometric" },
+]
+metrics = [
+    { name = "cell-eval" },
+    { name = "scanpy", version = "1.11.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scanpy", version = "1.12.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+preprocess = [
+    { name = "arc-state" },
+    { name = "cell-load" },
+    { name = "geomloss" },
+    { name = "h5py" },
+    { name = "huggingface-hub" },
+    { name = "lightning" },
+    { name = "omegaconf" },
+    { name = "pyarrow" },
+    { name = "scanpy", version = "1.11.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scanpy", version = "1.12.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "torch" },
+    { name = "transformers" },
+]
+reproduce = [
+    { name = "arc-state" },
+    { name = "cell-eval" },
+    { name = "cell-gears" },
+    { name = "cell-load" },
+    { name = "geomloss" },
+    { name = "lightning" },
+    { name = "omegaconf" },
+    { name = "scanpy", version = "1.11.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scanpy", version = "1.12.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "torch" },
+    { name = "torch-geometric" },
+    { name = "transformers" },
+]
+state = [
+    { name = "arc-state" },
+    { name = "cell-load" },
+    { name = "geomloss" },
+    { name = "lightning" },
+    { name = "omegaconf" },
+    { name = "torch" },
+    { name = "transformers" },
+]
+train = [
+    { name = "cell-load" },
+    { name = "dask", extra = ["array"] },
+    { name = "geomloss" },
+    { name = "lightning" },
+    { name = "torch" },
+    { name = "transformers" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "anndata" },
-    { name = "arc-state", specifier = "==0.9.32" },
-    { name = "cell-eval", specifier = "==0.8.2" },
-    { name = "cell-gears", specifier = "==0.1.2" },
-    { name = "cell-load", specifier = "==0.8.6" },
-    { name = "dask", extras = ["array"] },
-    { name = "geomloss", specifier = "==0.2.6" },
-    { name = "h5py" },
-    { name = "huggingface-hub" },
-    { name = "lightning", specifier = "==2.5.5" },
+    { name = "arc-state", marker = "extra == 'state'", specifier = "==0.9.32" },
+    { name = "cell-eval", marker = "extra == 'metrics'", specifier = "==0.8.2" },
+    { name = "cell-gears", marker = "extra == 'gears'", specifier = "==0.1.2" },
+    { name = "cell-load", marker = "extra == 'state'", specifier = "==0.8.6" },
+    { name = "cell-load", marker = "extra == 'train'", specifier = "==0.8.6" },
+    { name = "dask", extras = ["array"], marker = "extra == 'train'" },
+    { name = "geomloss", marker = "extra == 'state'", specifier = "==0.2.6" },
+    { name = "geomloss", marker = "extra == 'train'", specifier = "==0.2.6" },
+    { name = "h5py", marker = "extra == 'preprocess'" },
+    { name = "huggingface-hub", marker = "extra == 'preprocess'" },
+    { name = "lightning", marker = "extra == 'state'", specifier = "==2.5.5" },
+    { name = "lightning", marker = "extra == 'train'", specifier = "==2.5.5" },
     { name = "numpy" },
-    { name = "omegaconf" },
+    { name = "omegaconf", marker = "extra == 'state'" },
     { name = "pandas", specifier = "<3" },
-    { name = "pyarrow" },
-    { name = "scanpy" },
+    { name = "pertvc", extras = ["gears", "linear", "metrics", "state"], marker = "extra == 'reproduce'" },
+    { name = "pertvc", extras = ["state"], marker = "extra == 'preprocess'" },
+    { name = "pyarrow", marker = "extra == 'preprocess'" },
+    { name = "scanpy", marker = "extra == 'metrics'" },
+    { name = "scanpy", marker = "extra == 'preprocess'" },
     { name = "scipy" },
-    { name = "torch", specifier = "==2.7.1" },
-    { name = "torch-geometric", specifier = ">=2.6,<3" },
-    { name = "transformers", specifier = "==4.52.3" },
+    { name = "torch", marker = "extra == 'gears'", specifier = "==2.7.1" },
+    { name = "torch", marker = "extra == 'state'", specifier = "==2.7.1" },
+    { name = "torch", marker = "extra == 'train'", specifier = "==2.7.1" },
+    { name = "torch-geometric", marker = "extra == 'gears'", specifier = ">=2.6,<3" },
+    { name = "transformers", marker = "extra == 'state'", specifier = "==4.52.3" },
+    { name = "transformers", marker = "extra == 'train'", specifier = "==4.52.3" },
     { name = "triton", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'cuda'", specifier = "==3.3.1" },
 ]
-provides-extras = ["cuda"]
+provides-extras = ["linear", "gears", "state", "metrics", "reproduce", "train", "preprocess", "cuda"]
 
 [[package]]
 name = "pexpect"

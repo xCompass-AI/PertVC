@@ -4,11 +4,27 @@ PertVC predicts single-cell responses to perturbations from control-cell embeddi
 
 ## Environment
 
-Run all commands from the repository root. A single uv project installs the STATE encoder, PertVC, and the evaluation tools into `.venv`. The lockfile specifies the resolved dependencies for Python 3.11 and 3.12. The examples use Python 3.12.
+Run from the repository root with Python 3.11 or 3.12. The base installation contains the shared H5AD dependencies. Choose extras by workflow.
+
+| Extra | What it installs |
+| --- | --- |
+| `linear` | Shared Python dependencies for cohort preparation and Linear. Install base R separately for fitting. |
+| `gears` | GEARS, PyTorch and PyTorch Geometric. |
+| `state` | Arc's STATE transition model and its dependencies, including cell-eval. |
+| `metrics` | Expression scoring and DRF. Combine with a model extra to score its predictions. |
+| `reproduce` | All three baseline adapters and scoring. Linear also requires `Rscript` on PATH. |
+| `train` | PertVC training and checkpoint-based generation. Add `metrics` for expression-based validation. |
+| `preprocess` | Raw data normalization, Parquet support and STATE embedding generation. |
+
+For a locked GEARS installation, or an editable pip installation from this checkout, use one of these commands. Replace `gears` with the desired extra.
 
 ```sh
-uv sync --locked --python 3.12
+uv sync --locked --python 3.12 --extra gears
+# Equivalent choice of extras with pip
+python -m pip install -e '.[gears]'
 ```
+
+To combine extras, use `uv sync --locked --extra gears --extra metrics` or `python -m pip install -e '.[gears,metrics]'`. To install every workflow, use `uv sync --locked --all-extras`.
 
 ## Preprocess expression data
 
@@ -23,7 +39,7 @@ Prepare the following inputs outside the checkout.
 - A copy of the split for your recipe. Use `pertvc/configs/new-baseline-split.toml` for the five-file, 200-gene baseline or `pertvc/configs/final-split.toml` for the six-file final run. Replace the entries in `datasets.full` with absolute paths to your files. Keep the listed order because it affects sampling. The template retains the reference ARC_H1 holdout. Use a separate split file for other datasets.
 
 ```sh
-uv run --locked pertvc-train --split /path/to/split.toml \
+uv run --locked --extra train pertvc-train --split /path/to/split.toml \
   --pert-features /path/to/perturbation-features.pt \
   --output ../runs/pertvc-seed42
 ```
@@ -43,7 +59,7 @@ Run the backbone comparison with the same split, perturbation features, and pres
 
 ```sh
 for backbone in unet llama; do
-  uv run --locked pertvc-train --preset new-baseline --backbone "$backbone" \
+  uv run --locked --extra train pertvc-train --preset new-baseline --backbone "$backbone" \
     --split /path/to/new-baseline-split.toml \
     --pert-features /path/to/perturbation-features.pt \
     --output "../runs/new-baseline-$backbone"
@@ -59,7 +75,7 @@ Validation logs full-epoch PDS by cell type and their unweighted mean. The score
 Use a PertVC checkpoint and the perturbation feature dictionary used for training. The input H5AD may contain treated cells. Generation selects the observed non-targeting controls and processes each cell type separately. The ordered gene panel and STATE embedding width must match the checkpoint.
 
 ```sh
-uv run --locked pertvc-generate --checkpoint ../runs/pertvc-seed42/final.ckpt \
+uv run --locked --extra train pertvc-generate --checkpoint ../runs/pertvc-seed42/final.ckpt \
   --input /path/to/prepared.h5ad --pert-features /path/to/perturbation-features.pt \
   --targets STAT1 KAT2A --output ../predictions/responses.h5ad
 ```
@@ -68,7 +84,7 @@ The output contains each observed control once and one predicted log-expression 
 
 ## Validation metrics and DRF
 
-The default validation pass logs loss and PDS. Add `--validation-metrics metrics` to the training command for cell-eval and custom expression metrics, or `--validation-metrics full --metric-threads 4` to include DRF. Both modes require an explicit validation split. Each source and cell type is evaluated separately on its unique validation rows. Each cohort needs at least two controls and two held-out targets. Supply at least two observed cells per target for metrics and four per target for DRF's disjoint half-splits.
+The default validation pass logs loss and PDS. Run with both extras (`uv run --locked --extra train --extra metrics pertvc-train ...`) for expression-based validation. Add `--validation-metrics metrics` to the training command for cell-eval and custom expression metrics, or `--validation-metrics full --metric-threads 4` to include DRF. Both modes require an explicit validation split. Each source and cell type is evaluated separately on its unique validation rows. Each cohort needs at least two controls and two held-out targets. Supply at least two observed cells per target for metrics and four per target for DRF's disjoint half-splits.
 
 Each validation pass writes predictions, per-target scores and averages under `<run>/validation/step-<step>/cohort-<index>/`. The cohort manifest identifies the source and cell type. Baselines and DRF tables are computed once per cohort under `<run>/validation/reference/`. Lightning logs model scores under `val/cohort-<index>/metrics/` and reference DRF under `val/cohort-<index>/drf/`. DRF measures the separation of technical-duplicate and global-mean baselines for a given metric.
 
@@ -89,7 +105,7 @@ The baseline commit appends the log1p-scaled row to the output list before assig
 To score one pair, supply predicted and observed log-normalized H5AD files with identical gene order, matching perturbation labels, and observed controls. Use `--pert_col` and `--control_pert` to override the defaults of `target_gene` and `non-targeting`.
 
 ```sh
-uv run --locked pertvc-metrics --pred ../predictions/responses.h5ad \
+uv run --locked --extra metrics pertvc-metrics --pred ../predictions/responses.h5ad \
   --real /path/to/reference.h5ad --output_root ../evaluation/metrics --num_threads 4
 ```
 
@@ -100,50 +116,29 @@ The output directory uses the prediction filename stem. It contains `merged_metr
 Place the observed H5AD files for evaluation directly inside a data directory. Choose `--normalization counts` for raw counts or `--normalization log1p` for previously normalized log-expression.
 
 ```sh
-uv run --locked pertvc-drf --data_dir /path/to/cohorts \
+uv run --locked --extra metrics pertvc-drf --data_dir /path/to/cohorts \
   --output_root ../evaluation/drf --normalization log1p --threads 4
 ```
 
 Within each target, the positive baseline compares two disjoint, equally sized subsets of observed cells. The negative baseline uses the cell-weighted global mean from the prediction subsets. Both include the same observed controls. DRF is `(positive − negative) / (ideal − negative)`. The ideal is zero for error metrics and one for the other retained metrics. Each dataset gets a `DRF.csv` alongside its baseline tables. The combined table is `DRF_summary.csv`. For metric exclusions and handling of missing scores or near-zero denominators, see the implementation. [DRF definition](pertvc/metrics/calculate_drf.py)
 
-## Reproduce GEARS and STATE
+## Reproduce baseline models
 
-The adapters in `reproduce/` run the published GEARS implementation and Arc's STATE **transition** model. The upstream model code comes from the versions in `uv.lock`. Run these examples from the source checkout with the shared project environment. [GEARS source](https://github.com/snap-stanford/GEARS) · [STATE source](https://github.com/ArcInstitute/state)
+Each guide covers environment setup, input preparation, model-specific settings, prediction and scoring. Run the commands from the repository root. Use the same cohort for every method being compared.
 
-**Prepare the comparison.** Choose one prepared H5AD, one cell type, and disjoint validation and test targets present in that cell type. All other targets train the models. Use single-gene perturbation labels, at least two observations per fitting condition, and enough training cells for a full GEARS batch. Replace the example symbols with targets in your data.
+| Model | Reproduction guide |
+| --- | --- |
+| GEARS | [GO graph, training and held-out inference](reproduce/gears/README.md) |
+| STATE | [Transition model, target features and expression decoding](reproduce/state/README.md) |
+| Linear | [R PCA and ridge regression for single-gene perturbations](reproduce/linear/README.md) |
 
-```sh
-cohort=../runs/comparison/cohort
-uv run --locked python -m reproduce.prepare --input /path/to/prepared.h5ad \
-  --cell-type ARC_H1 --val KAT2A USP22 --test STAT1 STX4 --output "$cohort"
-```
-
-Preparation writes the ordered panel and STATE embeddings in `cohort.h5ad`, the target lists in `targets.json`, and the observed test cells and controls in `adata_real.h5ad`. Its `split.toml` can also be passed to `pertvc-train`. The TOML records the absolute cohort path. Recreate it if you relocate the cohort. Choose a fresh output directory for each run.
-
-**Train and predict.** GEARS selects the model with the lowest validation MSE on the top 20 differentially expressed genes. Its first run downloads upstream Gene Ontology assets into the run directory. Targets must belong to its graph. For a panel-specific graph, pass `--panel-graph`; `--gene2go` accepts a local upstream `gene2go_all.pkl`. STATE uses its packaged model configuration, the same prepared STATE embeddings, and the supplied perturbation features. It decodes gene expression from its final checkpoint.
-
-```sh
-uv run --locked python -m reproduce.gears --cohort "$cohort" \
-  --output ../runs/comparison/gears --epochs 20 --seed 42
-uv run --locked python -m reproduce.state --cohort "$cohort" \
-  --pert-features /path/to/perturbation-features.pt \
-  --output ../runs/comparison/state --steps 40000 --seed 42
-```
-
-**Score the shared holdout.** Each adapter writes a model under `model/` and per-cell predictions in `adata_pred.h5ad`. Treated rows use sampled control cells and the requested perturbation. Both outputs retain the observed controls, reference row order, and gene order. For log-expression scoring, negative decoder estimates are floored at zero in `X`. When flooring occurs, `layers["raw_prediction"]` preserves the original estimates. The adapters support the single-gene, single-cell-type comparison shown here.
-
-```sh
-for method in gears state; do
-  uv run --locked pertvc-metrics --pred "../runs/comparison/$method/adata_pred.h5ad" \
-    --real "$cohort/adata_real.h5ad" --output_root "../runs/comparison/$method/scores"
-done
-```
+Shared cohort preparation and H5AD export live in `reproduce/utils/`. The preparation command writes `cohort.h5ad`, `targets.json`, `adata_real.h5ad` and a `split.toml` with the absolute cohort path. Recreate the split if you move the cohort. For all three adapters, `adata_pred.h5ad` matches the reference cell and gene order and retains the observed controls. Negative estimates are floored at zero in `X`. When flooring occurs, `layers["raw_prediction"]` contains the original predictions.
 
 ## Tests
 
 ```sh
-uv run --locked python -m unittest discover -s tests
-uv run --locked python -m unittest discover -s tests -p test_generation.py
+uv run --locked --extra train --extra metrics python -m unittest discover -s tests
+uv run --locked --extra train python -m unittest discover -s tests -p test_generation.py
 ```
 
 ## Provenance

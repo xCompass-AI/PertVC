@@ -4,7 +4,7 @@ Use `preprocess.py` to turn raw H5AD counts into aligned, log-normalized express
 
 ## Environment
 
-Use the shared project environment and run the commands below from the repository root. [Environment setup](../README.md#environment)
+Run from the repository root with the `preprocess` extra (`uv sync --locked --extra preprocess`). [Environment setup](../README.md#environment)
 
 ## Inputs
 
@@ -20,7 +20,7 @@ Use the shared project environment and run the commands below from the repositor
 Place the raw H5AD files in `data/raw/` and supply the ordered gene panel at `data/gene_names.csv`. Use the same panel as the downstream model. The protein vocabulary is a separate input supplied with the encoder. Download its three required assets from the pinned [SE-600M release](https://huggingface.co/arcinstitute/SE-600M/tree/5a9a80f44f7ce32ce57059933ef0d735d7c10ce5).
 
 ```sh
-uv run --locked python - <<'PYTHON'
+uv run --locked --extra preprocess python - <<'PYTHON'
 from huggingface_hub import snapshot_download
 
 snapshot_download(
@@ -40,7 +40,7 @@ Run the pipeline on up to 32 observations per file.
 model_dir=data/models/SE-600M
 out_dir=local_outputs/preprocess-sample
 
-uv run --locked python data_preprocess/preprocess.py \
+uv run --locked --extra preprocess python data_preprocess/preprocess.py \
   --input-dir data/raw \
   --gene-names data/gene_names.csv \
   --model-dir "$model_dir" \
@@ -77,7 +77,7 @@ For full preprocessing, omit `--sample-cells`. Set `--chunk-size` to control how
 In the same shell, validate the completed outputs against the original counts. Pass the same sample size, reference file, and target sum as the preprocessing run.
 
 ```sh
-uv run --locked python data_preprocess/verify_sample.py \
+uv run --locked --extra preprocess python data_preprocess/verify_sample.py \
   --input-dir data/raw --gene-names data/gene_names.csv \
   --output-dir "$out_dir" --sample-cells 32 --target-sum 10000 \
   --report "$out_dir/verification.tsv"
@@ -90,7 +90,7 @@ The verifier checks cell identifiers and annotations, reference gene order, and 
 Use `normalize_log1p.py` when an expression matrix already has the desired gene axis and only needs normalization and log1p. This utility also accepts a cell-by-gene expression Parquet file. The project environment includes `pyarrow` for Parquet input. Optional `obs.parquet` and `var.parquet` sidecars must follow the matrix row and column order. Use `--obs` and `--var` to supply alternative paths. The standalone utility reads the input into memory.
 
 ```sh
-uv run --locked python data_preprocess/normalize_log1p.py \
+uv run --locked --extra preprocess python data_preprocess/normalize_log1p.py \
   --input /path/to/expression.parquet --output /path/to/normalized.h5ad \
   --target_sum 10000
 ```

@@ -61,6 +61,7 @@ class BaselineComparisonTest(unittest.TestCase):
             ref = ad.read_h5ad(out / "adata_real.h5ad")
             self.assertEqual(list(ref.obs_names), ["c0", "c3"])
             values = np.array([[1, 1], [-0.2, 0.4]], dtype=np.float32)
+            ref.obs_names = ref.obs_names.astype("string")
             dest = Path(tmp) / "pred.h5ad"
             write_predictions(values, ref, dest)
             pred = ad.read_h5ad(dest)

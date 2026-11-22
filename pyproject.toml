@@ -10,29 +10,32 @@ readme = "README.md"
 license = "CC-BY-NC-SA-4.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.13"
-dependencies = [
-    "anndata",
-    "arc-state==0.9.32",
-    "cell-eval==0.8.2",
-    "cell-gears==0.1.2",
-    "cell-load==0.8.6",
-    "dask[array]",
-    "geomloss==0.2.6",
-    "h5py",
-    "huggingface-hub",
-    "lightning==2.5.5",
-    "numpy",
-    "omegaconf",
-    "pandas<3",
-    "pyarrow",
-    "scanpy",
-    "scipy",
-    "torch==2.7.1",
-    "torch-geometric>=2.6,<3",
-    "transformers==4.52.3",
-]
+# Shared cohort preparation and H5AD I/O for all workflows.
+dependencies = ["anndata", "numpy", "pandas<3", "scipy"]
 
 [project.optional-dependencies]
+linear = []  # The R adapter uses only the shared Python dependencies.
+gears = ["cell-gears==0.1.2", "torch==2.7.1", "torch-geometric>=2.6,<3"]
+state = [
+    "arc-state==0.9.32",
+    "cell-load==0.8.6",
+    "geomloss==0.2.6",
+    "lightning==2.5.5",
+    "omegaconf",
+    "torch==2.7.1",
+    "transformers==4.52.3",
+]
+metrics = ["cell-eval==0.8.2", "scanpy"]
+reproduce = ["pertvc[gears,linear,metrics,state]"]
+train = [
+    "dask[array]",
+    "cell-load==0.8.6",
+    "geomloss==0.2.6",
+    "lightning==2.5.5",
+    "torch==2.7.1",
+    "transformers==4.52.3",
+]
+preprocess = ["pertvc[state]", "h5py", "huggingface-hub", "pyarrow", "scanpy"]
 cuda = ["triton==3.3.1; platform_system == 'Linux' and platform_machine == 'x86_64'"]
 
 [project.scripts]
@@ -42,10 +45,13 @@ pertvc-metrics = "pertvc.metrics.calculate_metrics:main"
 pertvc-drf = "pertvc.metrics.run_local_pipeline:main"
 
 [tool.setuptools.packages.find]
-include = ["pertvc", "pertvc.*", "reproduce"]
+include = ["pertvc", "pertvc.*", "reproduce", "reproduce.*"]
 
 [tool.setuptools.package-data]
 "pertvc.configs" = ["*.toml"]
+"reproduce.linear" = ["*.R", "README.md"]
+"reproduce.gears" = ["README.md"]
+"reproduce.state" = ["README.md"]
 
 [[tool.uv.index]]
 name = "pypi"

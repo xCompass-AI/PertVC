@@ -15,7 +15,7 @@ from gears.utils import create_cell_graph_dataset_for_prediction
 from scipy.sparse import csr_matrix
 from torch_geometric.loader import DataLoader
 
-from .prepare import CONTROL, write_predictions
+from ..utils.expression import CONTROL, write_predictions
 
 
 class _GearsCSR(csr_matrix):

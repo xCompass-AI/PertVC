@@ -15,7 +15,7 @@ from omegaconf import OmegaConf
 from scipy import sparse
 from state._cli._tx._train import run_tx_train
 
-from .prepare import CONTROL, write_predictions
+from ..utils.expression import CONTROL, write_predictions
 
 
 def main():
