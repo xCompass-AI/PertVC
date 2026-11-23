@@ -50,6 +50,35 @@ uv run --locked --extra train pertvc-train --split /path/to/split.toml \
 
 Each run writes its arguments, gene order, package versions, split, local logs, periodic checkpoints, and `final.ckpt` to the specified new directory. Training uses a validation loader only when the split supplies validation cells. Keep the test split for final evaluation.
 
+### Choose perturbation gene embeddings
+
+Use `pertvc-prepare-features` from the `train` extra to build the feature dictionary for a run. Each vector describes the perturbed gene in `obs["target_gene"]`. Control-cell embeddings still come from `obsm["X_state"]`.
+
+| File in `gene_embedding/` | Features per gene |
+| --- | ---: |
+| `ESM2_pert_features.pt` | 5120 |
+| `genept_3_large.pt` | 3072 |
+| `depmap_crispr_gene_effect.safetensors` or `.pt` | 1100 |
+| `GO_all.pt`, `NCBI.pt`, `NCBI_UniProt.pt` | 1536 each |
+| `SPACE_NetworkM.pt`, `WaveGC_51202M.pt` | 512 each |
+| `SPACE_SequenceM.pt` | 1024 |
+
+Pass one file for a single-source run. For a combination, list the files in the desired order. The example below produces a 9292-dimensional GenePT + DepMap + ESM2 vector. Point `--h5ad` at **all** datasets in the split to check coverage of training and held-out targets. Use `--targets SYMBOL ...` to include additional targets for generation.
+
+```sh
+emb=../gene_embedding
+uv run --locked --extra train pertvc-prepare-features \
+  --sources "$emb/genept_3_large.pt" "$emb/depmap_crispr_gene_effect.safetensors" "$emb/ESM2_pert_features.pt" \
+  --h5ad /path/to/ARC_H1.h5ad /path/to/Jurkat.h5ad \
+  --output ../features/genept-depmap-esm2
+
+uv run --locked --extra train pertvc-train --split /path/to/split.toml \
+  --pert-features ../features/genept-depmap-esm2/features.pt \
+  --output ../runs/genept-depmap-esm2
+```
+
+Preparation matches exact gene symbols, concatenates float32 vectors without rescaling, and assigns zeros to `non-targeting`. By default, a missing target in any source stops preparation. With `--missing zero`, absent blocks receive zeros. Each target and each source must still have coverage. The output directory contains `features.pt` and `layout.json`, which records source order, column ranges and missing symbols. Reuse the same `features.pt` for checkpoint evaluation and generation. The two DepMap formats contain identical vectors, so choose either one.
+
 ## Training recipes and backbone ablation
 
 | `--preset` | Reference launcher | Decoder | CondLoss sign targets |

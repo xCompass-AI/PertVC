@@ -32,6 +32,8 @@ stamp = ["torch==2.7.1", "matplotlib"]
 scfoundation = ["torch==2.7.1", "torch-geometric>=2.6,<3", "einops", "local-attention"]
 reproduce = ["pertvc[contextmean,gears,linear,metrics,scfoundation,scgpt,stamp,state]"]
 train = [
+    "h5py",
+    "safetensors",
     "dask[array]",
     "cell-load==0.8.6",
     "geomloss==0.2.6",
@@ -43,6 +45,7 @@ preprocess = ["pertvc[state]", "h5py", "huggingface-hub", "pyarrow", "scanpy"]
 cuda = ["triton==3.3.1; platform_system == 'Linux' and platform_machine == 'x86_64'"]
 
 [project.scripts]
+pertvc-prepare-features = "pertvc.gene_embeddings:main"
 pertvc-train = "pertvc.train:main"
 pertvc-generate = "pertvc.generate:main"
 pertvc-metrics = "pertvc.metrics.calculate_metrics:main"
