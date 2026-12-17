@@ -1,0 +1,31 @@
+scenario	metric	paper_winners	sample_winners	exact_match	complete_roster
+H1 multi	DE Overlap@N	scGPT	STAMP	False	True
+H1 multi	DE ROC-AUC	PertVC	scGPT	False	True
+H1 multi	DE Spearman	scGPT	PerturbMean	False	True
+H1 multi	PDS (cosine)	PerturbMean	GEARS	False	True
+H1 multi	Pearson (delta)	scGPT	ContextMean	False	True
+H1 multi	wMSE	PerturbMean	ContextMean	False	True
+H1 single	DE Overlap@N	STAMP	STAMP	True	True
+H1 single	DE ROC-AUC	STATE	scGPT	False	True
+H1 single	DE Spearman	PertVC	STATE	False	True
+H1 single	PDS (cosine)	GEARS	scFoundation	False	True
+H1 single	Pearson (delta)	ContextMean	ContextMean	True	True
+H1 single	wMSE	scGPT	Linear	False	True
+cmbs0	DE Overlap@N	GEARS	scGPT	False	True
+cmbs0	DE ROC-AUC	PertVC	GEARS	False	True
+cmbs0	DE Spearman	PertVC	PertVC	True	True
+cmbs0	PDS (cosine)	PertVC	GEARS	False	True
+cmbs0	Pearson (delta)	ContextMean	ContextMean	True	True
+cmbs0	wMSE	Linear	GEARS	False	True
+cmbs1	DE Overlap@N	GEARS	Linear	False	True
+cmbs1	DE ROC-AUC	PertVC	Linear	False	True
+cmbs1	DE Spearman	PertVC	PertVC	True	True
+cmbs1	PDS (cosine)	PertVC	Linear	False	True
+cmbs1	Pearson (delta)	ContextMean	ContextMean	True	True
+cmbs1	wMSE	Linear	scFoundation	False	True
+cmbs2	DE Overlap@N	GEARS	Linear	False	True
+cmbs2	DE ROC-AUC	PertVC	Linear	False	True
+cmbs2	DE Spearman	scGPT	PertVC	False	True
+cmbs2	PDS (cosine)	PertVC	Linear	False	True
+cmbs2	Pearson (delta)	ContextMean	ContextMean	True	True
+cmbs2	wMSE	ContextMean	Linear	False	True

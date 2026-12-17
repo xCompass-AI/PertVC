@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,6 +16,7 @@ from reproduce.contextmean.run import main as contextmean
 from reproduce.utils.benchmark import Benchmark
 from reproduce.utils.combinations import main as combinations
 from reproduce.utils.expression import CONTROL
+from reproduce.utils.mean_effects import predict_mean_effects
 
 
 class BenchmarkTest(unittest.TestCase):
@@ -51,6 +53,7 @@ class BenchmarkTest(unittest.TestCase):
             )
             source = a[[0, -1]].copy()
             source.obs["cell_type"] = "K562"
+            source.X = sparse.csr_matrix([[5, 12], [7, 8]], dtype=np.float32)
             source.write_h5ad(root / "source.h5ad")
             data = Benchmark(root, [root / "source.h5ad"])
             self.assertTrue(
@@ -69,6 +72,24 @@ class BenchmarkTest(unittest.TestCase):
                 pred = ad.read_h5ad(out / "adata_pred.h5ad")
                 np.testing.assert_array_equal(pred.X, [[8, 2], [3, 2], [3, 2], [3, 2]])
                 self.assertTrue(pred.obs_names.equals(ref.obs_names))
+            for name, sources, expected in [
+                ("additive", [], [[8, 2], [8, 2], [2, 2], [0, 2]]),
+                (
+                    "perturbmean",
+                    [root / "source.h5ad"],
+                    [[8, 2], [8, 2], [8, 2], [10, 0]],
+                ),
+            ]:
+                dest = root / name
+                predict_mean_effects(
+                    Namespace(cohort=root, source=sources, output=dest),
+                    additive=name == "additive",
+                )
+                pred = ad.read_h5ad(dest / "adata_pred.h5ad")
+                np.testing.assert_array_equal(pred.X, expected)
+                self.assertEqual(
+                    json.loads((dest / "missing_effects.json").read_text())["A+B"], []
+                )
             with patch(
                 "sys.argv",
                 [

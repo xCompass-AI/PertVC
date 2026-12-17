@@ -1,0 +1,227 @@
+scenario,method,metric,paper_bar_px,paper_rank_band,paper_status
+H1 single,ContextMean,DE Overlap@N,3,,shown
+H1 single,Linear,DE Overlap@N,3,,shown
+H1 single,GEARS,DE Overlap@N,23,4-6,shown
+H1 single,STAMP,DE Overlap@N,39,1,shown
+H1 single,STATE,DE Overlap@N,30,2,shown
+H1 single,scFoundation,DE Overlap@N,3,,shown
+H1 single,scGPT,DE Overlap@N,6,4-6,shown
+H1 single,PertVC,DE Overlap@N,28,3,shown
+H1 single,ContextMean,DE Spearman,,,hatched
+H1 single,Linear,DE Spearman,,,hatched
+H1 single,GEARS,DE Spearman,,,hatched
+H1 single,STAMP,DE Spearman,3,,shown
+H1 single,STATE,DE Spearman,34,2,shown
+H1 single,scFoundation,DE Spearman,,,hatched
+H1 single,scGPT,DE Spearman,4,,shown
+H1 single,PertVC,DE Spearman,38,1,shown
+H1 single,ContextMean,DE ROC-AUC,21,4-6,shown
+H1 single,Linear,DE ROC-AUC,21,4-6,shown
+H1 single,GEARS,DE ROC-AUC,2,,shown
+H1 single,STAMP,DE ROC-AUC,21,3,shown
+H1 single,STATE,DE ROC-AUC,38,1,shown
+H1 single,scFoundation,DE ROC-AUC,21,4-6,shown
+H1 single,scGPT,DE ROC-AUC,18,7+,shown
+H1 single,PertVC,DE ROC-AUC,35,2,shown
+H1 single,ContextMean,PDS (cosine),20,4-6,shown
+H1 single,Linear,PDS (cosine),8,7+,shown
+H1 single,GEARS,PDS (cosine),39,1,shown
+H1 single,STAMP,PDS (cosine),38,2,shown
+H1 single,STATE,PDS (cosine),30,4-6,shown
+H1 single,scFoundation,PDS (cosine),3,,shown
+H1 single,scGPT,PDS (cosine),29,4-6,shown
+H1 single,PertVC,PDS (cosine),31,3,shown
+H1 single,ContextMean,Pearson (delta),39,1,shown
+H1 single,Linear,Pearson (delta),18,3,shown
+H1 single,GEARS,Pearson (delta),3,,shown
+H1 single,STAMP,Pearson (delta),4,,shown
+H1 single,STATE,Pearson (delta),8,4-6,shown
+H1 single,scFoundation,Pearson (delta),3,,shown
+H1 single,scGPT,Pearson (delta),15,4-6,shown
+H1 single,PertVC,Pearson (delta),24,2,shown
+H1 single,ContextMean,wMSE,38,2,shown
+H1 single,Linear,wMSE,38,3,shown
+H1 single,GEARS,wMSE,38,4-6,shown
+H1 single,STAMP,wMSE,3,,shown
+H1 single,STATE,wMSE,38,7+,shown
+H1 single,scFoundation,wMSE,38,4-6,shown
+H1 single,scGPT,wMSE,38,1,shown
+H1 single,PertVC,wMSE,38,4-6,shown
+H1 multi,ContextMean,DE Overlap@N,2,,shown
+H1 multi,PerturbMean,DE Overlap@N,6,4-6,shown
+H1 multi,GEARS,DE Overlap@N,8,4-6,shown
+H1 multi,STAMP,DE Overlap@N,8,4-6,shown
+H1 multi,STATE,DE Overlap@N,9,3,shown
+H1 multi,scFoundation,DE Overlap@N,2,,shown
+H1 multi,scGPT,DE Overlap@N,38,1,shown
+H1 multi,PertVC,DE Overlap@N,13,2,shown
+H1 multi,ContextMean,DE Spearman,,,hatched
+H1 multi,PerturbMean,DE Spearman,3,,shown
+H1 multi,GEARS,DE Spearman,,,hatched
+H1 multi,STAMP,DE Spearman,,,hatched
+H1 multi,STATE,DE Spearman,12,3,shown
+H1 multi,scFoundation,DE Spearman,,,hatched
+H1 multi,scGPT,DE Spearman,39,1,shown
+H1 multi,PertVC,DE Spearman,20,2,shown
+H1 multi,ContextMean,DE ROC-AUC,20,4-6,shown
+H1 multi,PerturbMean,DE ROC-AUC,15,7+,shown
+H1 multi,GEARS,DE ROC-AUC,3,,shown
+H1 multi,STAMP,DE ROC-AUC,20,4-6,shown
+H1 multi,STATE,DE ROC-AUC,36,2,shown
+H1 multi,scFoundation,DE ROC-AUC,20,4-6,shown
+H1 multi,scGPT,DE ROC-AUC,25,3,shown
+H1 multi,PertVC,DE ROC-AUC,39,1,shown
+H1 multi,ContextMean,PDS (cosine),3,,shown
+H1 multi,PerturbMean,PDS (cosine),38,1,shown
+H1 multi,GEARS,PDS (cosine),4,,shown
+H1 multi,STAMP,PDS (cosine),7,4-6,shown
+H1 multi,STATE,PDS (cosine),4,,shown
+H1 multi,scFoundation,PDS (cosine),3,,shown
+H1 multi,scGPT,PDS (cosine),8,3,shown
+H1 multi,PertVC,PDS (cosine),22,2,shown
+H1 multi,ContextMean,Pearson (delta),22,4-6,shown
+H1 multi,PerturbMean,Pearson (delta),21,4-6,shown
+H1 multi,GEARS,Pearson (delta),18,7+,shown
+H1 multi,STAMP,Pearson (delta),25,2,shown
+H1 multi,STATE,Pearson (delta),20,4-6,shown
+H1 multi,scFoundation,Pearson (delta),2,,shown
+H1 multi,scGPT,Pearson (delta),38,1,shown
+H1 multi,PertVC,Pearson (delta),23,3,shown
+H1 multi,ContextMean,wMSE,39,4-6,shown
+H1 multi,PerturbMean,wMSE,39,1,shown
+H1 multi,GEARS,wMSE,39,2,shown
+H1 multi,STAMP,wMSE,3,,shown
+H1 multi,STATE,wMSE,39,4-6,shown
+H1 multi,scFoundation,wMSE,39,7+,shown
+H1 multi,scGPT,wMSE,39,4-6,shown
+H1 multi,PertVC,wMSE,39,3,shown
+cmbs0,ContextMean,DE Overlap@N,3,,shown
+cmbs0,Linear,DE Overlap@N,3,,shown
+cmbs0,GEARS,DE Overlap@N,37,1,shown
+cmbs0,scFoundation,DE Overlap@N,3,,shown
+cmbs0,scGPT,DE Overlap@N,3,,shown
+cmbs0,PertVC,DE Overlap@N,25,2,shown
+cmbs0,ContextMean,DE Spearman,,,hatched
+cmbs0,Linear,DE Spearman,,,hatched
+cmbs0,GEARS,DE Spearman,,,hatched
+cmbs0,scFoundation,DE Spearman,,,hatched
+cmbs0,scGPT,DE Spearman,3,,shown
+cmbs0,PertVC,DE Spearman,37,1,shown
+cmbs0,ContextMean,DE ROC-AUC,22,3,shown
+cmbs0,Linear,DE ROC-AUC,22,3,shown
+cmbs0,GEARS,DE ROC-AUC,2,,shown
+cmbs0,scFoundation,DE ROC-AUC,22,3,shown
+cmbs0,scGPT,DE ROC-AUC,18,4-6,shown
+cmbs0,PertVC,DE ROC-AUC,37,1,shown
+cmbs0,ContextMean,PDS (cosine),6,4-6,shown
+cmbs0,Linear,PDS (cosine),3,,shown
+cmbs0,GEARS,PDS (cosine),7,4-6,shown
+cmbs0,scFoundation,PDS (cosine),9,3,shown
+cmbs0,scGPT,PDS (cosine),12,2,shown
+cmbs0,PertVC,PDS (cosine),37,1,shown
+cmbs0,ContextMean,Pearson (delta),37,1,shown
+cmbs0,Linear,Pearson (delta),3,,shown
+cmbs0,GEARS,Pearson (delta),3,,shown
+cmbs0,scFoundation,Pearson (delta),21,4-6,shown
+cmbs0,scGPT,Pearson (delta),33,2,shown
+cmbs0,PertVC,Pearson (delta),26,3,shown
+cmbs0,ContextMean,wMSE,35,2,shown
+cmbs0,Linear,wMSE,37,1,shown
+cmbs0,GEARS,wMSE,22,4-6,shown
+cmbs0,scFoundation,wMSE,32,3,shown
+cmbs0,scGPT,wMSE,29,4-6,shown
+cmbs0,PertVC,wMSE,3,,shown
+cmbs1,ContextMean,DE Overlap@N,2,,shown
+cmbs1,Linear,DE Overlap@N,2,,shown
+cmbs1,GEARS,DE Overlap@N,37,1,shown
+cmbs1,scFoundation,DE Overlap@N,2,,shown
+cmbs1,scGPT,DE Overlap@N,6,3,shown
+cmbs1,PertVC,DE Overlap@N,30,2,shown
+cmbs1,ContextMean,DE Spearman,,,hatched
+cmbs1,Linear,DE Spearman,,,hatched
+cmbs1,GEARS,DE Spearman,,,hatched
+cmbs1,scFoundation,DE Spearman,,,hatched
+cmbs1,scGPT,DE Spearman,3,,shown
+cmbs1,PertVC,DE Spearman,37,1,shown
+cmbs1,ContextMean,DE ROC-AUC,19,3,shown
+cmbs1,Linear,DE ROC-AUC,19,3,shown
+cmbs1,GEARS,DE ROC-AUC,3,,shown
+cmbs1,scFoundation,DE ROC-AUC,19,3,shown
+cmbs1,scGPT,DE ROC-AUC,18,4-6,shown
+cmbs1,PertVC,DE ROC-AUC,37,1,shown
+cmbs1,ContextMean,PDS (cosine),2,,shown
+cmbs1,Linear,PDS (cosine),11,2,shown
+cmbs1,GEARS,PDS (cosine),2,,shown
+cmbs1,scFoundation,PDS (cosine),7,3,shown
+cmbs1,scGPT,PDS (cosine),4,,shown
+cmbs1,PertVC,PDS (cosine),37,1,shown
+cmbs1,ContextMean,Pearson (delta),36,1,shown
+cmbs1,Linear,Pearson (delta),8,4-6,shown
+cmbs1,GEARS,Pearson (delta),2,,shown
+cmbs1,scFoundation,Pearson (delta),23,3,shown
+cmbs1,scGPT,Pearson (delta),10,4-6,shown
+cmbs1,PertVC,Pearson (delta),28,2,shown
+cmbs1,ContextMean,wMSE,37,2,shown
+cmbs1,Linear,wMSE,37,1,shown
+cmbs1,GEARS,wMSE,29,4-6,shown
+cmbs1,scFoundation,wMSE,36,3,shown
+cmbs1,scGPT,wMSE,3,,shown
+cmbs1,PertVC,wMSE,26,4-6,shown
+cmbs2,ContextMean,DE Overlap@N,3,,shown
+cmbs2,Linear,DE Overlap@N,3,,shown
+cmbs2,GEARS,DE Overlap@N,37,1,shown
+cmbs2,scFoundation,DE Overlap@N,3,,shown
+cmbs2,scGPT,DE Overlap@N,4,,shown
+cmbs2,PertVC,DE Overlap@N,24,2,shown
+cmbs2,ContextMean,DE Spearman,,,hatched
+cmbs2,Linear,DE Spearman,,,hatched
+cmbs2,GEARS,DE Spearman,,,hatched
+cmbs2,scFoundation,DE Spearman,,,hatched
+cmbs2,scGPT,DE Spearman,37,1,shown
+cmbs2,PertVC,DE Spearman,2,,shown
+cmbs2,ContextMean,DE ROC-AUC,23,3,shown
+cmbs2,Linear,DE ROC-AUC,23,3,shown
+cmbs2,GEARS,DE ROC-AUC,3,,shown
+cmbs2,scFoundation,DE ROC-AUC,23,3,shown
+cmbs2,scGPT,DE ROC-AUC,12,4-6,shown
+cmbs2,PertVC,DE ROC-AUC,37,1,shown
+cmbs2,ContextMean,PDS (cosine),3,,shown
+cmbs2,Linear,PDS (cosine),22,2,shown
+cmbs2,GEARS,PDS (cosine),6,4-6,shown
+cmbs2,scFoundation,PDS (cosine),9,4-6,shown
+cmbs2,scGPT,PDS (cosine),16,3,shown
+cmbs2,PertVC,PDS (cosine),37,1,shown
+cmbs2,ContextMean,Pearson (delta),37,1,shown
+cmbs2,Linear,Pearson (delta),17,4-6,shown
+cmbs2,GEARS,Pearson (delta),3,,shown
+cmbs2,scFoundation,Pearson (delta),26,3,shown
+cmbs2,scGPT,Pearson (delta),32,2,shown
+cmbs2,PertVC,Pearson (delta),22,4-6,shown
+cmbs2,ContextMean,wMSE,37,1,shown
+cmbs2,Linear,wMSE,25,3,shown
+cmbs2,GEARS,wMSE,2,,shown
+cmbs2,scFoundation,wMSE,26,2,shown
+cmbs2,scGPT,wMSE,2,,shown
+cmbs2,PertVC,wMSE,22,4-6,shown
+H1 single,ContextMean,Mean rank,21,4-6,shown
+H1 single,Linear,Mean rank,14,4-6,shown
+H1 single,GEARS,Mean rank,8,7+,shown
+H1 single,STAMP,Mean rank,34,3,shown
+H1 single,STATE,Mean rank,41,2,shown
+H1 single,scFoundation,Mean rank,3,,shown
+H1 single,scGPT,Mean rank,28,4-6,shown
+H1 single,PertVC,Mean rank,48,1,shown
+H1 multi,ContextMean,Mean rank,8,7+,shown
+H1 multi,PerturbMean,Mean rank,28,4-6,shown
+H1 multi,GEARS,Mean rank,15,4-6,shown
+H1 multi,STAMP,Mean rank,22,4-6,shown
+H1 multi,STATE,Mean rank,35,3,shown
+H1 multi,scFoundation,Mean rank,3,,shown
+H1 multi,scGPT,Mean rank,42,2,shown
+H1 multi,PertVC,Mean rank,48,1,shown
+Norman overall,ContextMean,Mean rank,46,2,shown
+Norman overall,Linear,Mean rank,13,4-6,shown
+Norman overall,GEARS,Mean rank,3,,shown
+Norman overall,scFoundation,Mean rank,24,4-6,shown
+Norman overall,scGPT,Mean rank,35,3,shown
+Norman overall,PertVC,Mean rank,57,1,shown

@@ -10,6 +10,17 @@ from .benchmark import components, run_directory
 from .expression import CONTROL
 
 
+def coverage_subsets(split):
+    """Group held-out pairs by the number of constituent training singles."""
+    singles = {t for t in split["train"] if len(components(t)) == 1}
+    groups = {f"cmbs{n}": [] for n in range(3)}
+    for target in split["test"]:
+        parts = components(target)
+        if len(parts) == 2:
+            groups[f"cmbs{sum(g in singles for g in parts)}"].append(target)
+    return groups
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--cohort", type=Path, required=True)
@@ -17,12 +28,7 @@ def main():
     cli.add_argument("--output", type=Path, required=True)
     args = cli.parse_args()
     split = json.loads((args.cohort / "targets.json").read_text())
-    singles = {t for t in split["train"] if len(components(t)) == 1}
-    groups = {f"cmbs{n}": [] for n in range(3)}
-    for target in split["test"]:
-        parts = components(target)
-        if len(parts) == 2:
-            groups[f"cmbs{sum(g in singles for g in parts)}"].append(target)
+    groups = coverage_subsets(split)
     if not any(groups.values()):
         cli.error("Test split contains no two-gene combinations")
     ref = ad.read_h5ad(args.cohort / "adata_real.h5ad")

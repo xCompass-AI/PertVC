@@ -1,0 +1,23 @@
+panel	method	sample_mean_rank	n_metrics	sample_mean_rank_all	n_metrics_all	sample_order	sample_order_all	paper_rank_band	paper_order_from_bar
+H1 multi	ContextMean	2.2	5	2.2	5	1.0	1.0	7+	7.0
+H1 multi	GEARS	4.6	5	4.5	6	5.0	4.0	4-6	6.0
+H1 multi	PertVC	5.0	6	5.5	6	8.0	8.0	1	1.0
+H1 multi	PerturbMean	4.833333333333333	6	5.0	6	7.0	7.0	4-6	4.0
+H1 multi	STAMP	4.6	5	4.0	6	5.0	2.0	4-6	5.0
+H1 multi	STATE	4.5	6	4.666666666666667	6	4.0	6.0	3	3.0
+H1 multi	scFoundation	4.2	5	4.5	6	3.0	4.0		8.0
+H1 multi	scGPT	3.8333333333333335	6	4.166666666666667	6	2.0	3.0	2	2.0
+H1 single	ContextMean	3.0	5	3.0	5	1.0	1.0	4-6	5.0
+H1 single	GEARS	7.2	5	6.333333333333333	6	8.0	8.0	7+	7.0
+H1 single	Linear	3.6	5	4.166666666666667	6	4.0	5.0	4-6	6.0
+H1 single	PertVC	5.333333333333333	6	5.666666666666667	6	7.0	7.0	1	1.0
+H1 single	STAMP	4.5	6	4.833333333333333	6	5.0	6.0	3	3.0
+H1 single	STATE	3.0	6	3.3333333333333335	6	1.0	2.0	2	2.0
+H1 single	scFoundation	4.6	5	4.0	6	6.0	4.0		8.0
+H1 single	scGPT	3.3333333333333335	6	3.6666666666666665	6	3.0	3.0	4-6	4.0
+Norman overall	ContextMean	2.466666666666667	15	2.466666666666667	15	1.0	1.0	2	2.0
+Norman overall	GEARS	2.8	15	2.7222222222222223	18	3.0	2.0		6.0
+Norman overall	Linear	3.1333333333333333	15	2.9411764705882355	17	4.0	3.0	4-6	5.0
+Norman overall	PertVC	4.611111111111111	18	4.944444444444445	18	6.0	6.0	1	1.0
+Norman overall	scFoundation	3.2666666666666666	15	3.111111111111111	18	5.0	4.0	4-6	4.0
+Norman overall	scGPT	2.7222222222222223	18	3.111111111111111	18	2.0	4.0	3	3.0

@@ -1,5 +1,7 @@
 # Reproduce Linear
 
+Figure 2e uses an additive baseline for Norman double perturbations. After preparing the notebook's Norman cohort, run `uv run --locked --extra linear python -m reproduce.linear.additive --cohort /path/to/inputs/Norman --output ../runs/norman-additive`. The adapter sums the two training single-gene effects and adds the evaluation control mean. An unobserved single contributes zero. Inspect `missing_effects.json` for the unavailable terms and `adata_pred.h5ad` for the predictions. [Figure 2 cohort and scoring](../figure2/README.md)
+
 Linear predicts single-gene perturbations in one cell type. Python handles the shared cohort and H5AD export. Base R fits the PCA and two-sided ridge model adapted from Ahlmann-Eltze, Huber and Anders. The model runs on CPU. [Reference R implementation](https://github.com/const-ae/linear_perturbation_prediction-Paper/blob/bfa6eeea2bd145a1af2ec0127a2e808cc38456a9/benchmark/src/run_linear_pretrained_model.R)
 
 ## 1. Install and prepare the cohort
