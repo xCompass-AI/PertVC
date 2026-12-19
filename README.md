@@ -1,5 +1,7 @@
 # Reproduce PertVC
 
+The [pretrained checkpoint](https://huggingface.co/tevng/PertVC/blob/main/pertvc_unet_7fc_h1_40k_pertvc_repo_compat.ckpt) and [matching gene features](https://huggingface.co/tevng/PertVC/blob/main/genept_3_large_depmap_crispr_ESM_gene_embeddings.pt) are in the [tevng/PertVC repository on Hugging Face](https://huggingface.co/tevng/PertVC).
+
 ## Environment
 
 Run the commands from the repository root with `uv` and Python 3.12. For the Figure 2 benchmark, use a CUDA GPU and put base R's `Rscript` on `PATH` for the single-gene Linear baseline.
