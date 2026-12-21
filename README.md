@@ -22,7 +22,7 @@ uv run --locked --extra figure2 jupyter nbconvert --to notebook --execute \
   --ExecutePreprocessor.timeout=7200
 ```
 
-The notebook uses a fixed sample of real data and short training runs. It covers H1 alone, H1 with four source cell lines, and the three Norman combination subsets. Look under `local_outputs/figure2-*/` for `sample_scores.tsv` (34 method–setting rows), `target_scores.tsv` and `metric_audit.tsv`. The audit compares the sample with the ranks and normalized bars in the manuscript. [Executed notebook](notebooks/figure2_benchmarks.ipynb) · [Baseline guides](reproduce/README.md)
+The notebook reports six metrics for PertVC and the baselines on a fixed sample of real data with short training runs. It covers H1 alone, H1 with four additional cell lines and three Norman combination subsets. Each run writes measured scores, per-target results, mean ranks and `figure2_benchmarks.png` under `local_outputs/figure2-*/`. [View the results](notebooks/figure2_benchmarks.ipynb) · [Baseline guides](reproduce/README.md)
 
 ## Train PertVC on a prepared split
 
@@ -61,7 +61,7 @@ uv run --locked --extra metrics pertvc-metrics \
   --output_root "$run/scores" --num_threads 4
 ```
 
-Generation predicts one treated cell per control and target. Read per-target results in `$run/scores/adata_pred/merged_metrics.csv` and averages in `average_merged_metrics.csv` in the same directory. Use the Figure 2 notebook for the six manuscript metrics and rank comparison.
+Generation predicts one treated cell per control and target. Read per-target results in `$run/scores/adata_pred/merged_metrics.csv` and averages in `average_merged_metrics.csv` in the same directory. Use the Figure 2 notebook to compute all six metrics and plot panels 2c–e.
 
 ## Calculate the reference DRF
 

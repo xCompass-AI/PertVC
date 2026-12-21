@@ -1,6 +1,6 @@
 # Reproduce the baseline models
 
-Run the notebook for all eight baselines and PertVC, including H1 single, H1 multi and the three Norman combination subsets. It exports the measured scores and a row-by-row comparison with panels 2c–e. [Figure 2 run guide](figure2/README.md) · [Notebook](../notebooks/figure2_benchmarks.ipynb)
+Run the notebook for all eight baselines and PertVC, including H1 single, H1 multi and the three Norman combination subsets. It exports the measured scores and mean ranks, then plots panels 2c–e. [Figure 2 run guide](figure2/README.md) · [Notebook](../notebooks/figure2_benchmarks.ipynb)
 
 Run from the repository root. Install all baseline adapters with `uv sync --locked --python 3.12 --extra reproduce`, or choose one model extra. Each model guide lists its inputs, any required weights and the prediction command.
 

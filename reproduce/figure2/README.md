@@ -41,10 +41,22 @@ jupyter nbconvert --to notebook --execute notebooks/figure2_benchmarks.ipynb \
   --output figure2_executed.ipynb --ExecutePreprocessor.timeout=7200
 ```
 
-## Check the outputs
+## Recompute scores from saved predictions
+
+With an existing set of predictions, run the same notebook using the prepared cohorts and the original run directory. Each method needs its `completed.json` and the corresponding `attempt-*/fit/adata_pred.h5ad`. The notebook reads the predictions and observed cells, recomputes all six metrics and writes results to a new directory. This step runs on CPU without training.
+
+```bash
+export PERTVC_FIG2_INPUTS=/path/to/inputs
+export PERTVC_FIG2_PREDICTIONS=/path/to/completed-run
+unset PERTVC_FIG2_RUN
+jupyter nbconvert --to notebook --execute notebooks/figure2_benchmarks.ipynb \
+  --output figure2_rescored.ipynb --ExecutePreprocessor.timeout=7200
+```
+
+## Read the results
 
 Check `sample_scores.tsv` for 34 method–setting rows and `target_scores.tsv` for 200 target rows. Each fit also saves a prediction H5AD and per-target scores under `metrics/`. DE Spearman is calculated across perturbations and can be undefined when the significant-gene counts are constant.
 
-The packaged `paper_bars.csv` records the visible rank bands and bar widths from the manuscript. Inspect `metric_audit.tsv` for the 204 metric comparisons, `metric_winners.tsv` for the first-place methods and `mean_ranks.tsv` for the aggregate ordering. [Reference table](paper_bars.csv)
+Open `figure2_benchmarks.png` to see panels 2c–e. The bars show performance scaled within each setting and metric, with the direction of wMSE reversed. Colors show ranks calculated from the measured scores. The 22 rows in `mean_ranks.tsv` give the average rank and number of valid scores per method and panel. Panel 2e pools the ranks across all three Norman subsets.
 
 The sample scores 512 genes with 40 observed cells per test target. PertVC and STATE run for 100 steps and the other neural methods run for two epochs. The Norman additive baseline assigns a zero effect to an unobserved constituent. Keep the splits and scores from your run for comparison when you rerun the notebook.

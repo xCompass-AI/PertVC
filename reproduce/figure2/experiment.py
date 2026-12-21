@@ -273,10 +273,10 @@ def score(pred, real, folder):
     return per.mean()
 
 
-def evaluate(scenario, method, inputs, out):
+def evaluate(scenario, method, inputs, out, *, prediction_path=None):
     cohort = inputs / COHORT[scenario]
     real = ad.read_h5ad(cohort / "adata_real.h5ad")
-    pred = ad.read_h5ad(out / "adata_pred.h5ad")
+    pred = ad.read_h5ad(prediction_path or out / "adata_pred.h5ad")
     check_pair(pred, real)
     groups = {scenario: sorted(set(real.obs.target_gene) - {CONTROL})}
     if scenario == "Norman":
