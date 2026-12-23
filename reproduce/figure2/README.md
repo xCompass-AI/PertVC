@@ -1,6 +1,61 @@
-# Figure 2c–e benchmark
+# Figure 2 benchmarks
 
-Run every method shown in panels 2c–e on a seeded sample of the H1 and Norman benchmarks. Each Norman fit is scored on three held-out subsets defined by the number of constituent single-gene conditions seen in training. [Notebook](../../notebooks/figure2_benchmarks.ipynb)
+## Figure 2c · H1
+
+Open [the Figure 2c notebook](../../notebooks/figure2_benchmarks.ipynb) and leave `start_at` set to `plot` to redraw the six metrics and mean ranks from the [measurements](h1_150_per_target.tsv) and [target assignments](h1_150_targets.tsv). The CPU path uses Python 3.11, NumPy, pandas, Matplotlib, ipykernel and nbconvert. Run from the repository root.
+
+```bash
+uv run --no-project --python 3.11 --with numpy --with 'pandas<3' --with matplotlib --with ipykernel --with nbconvert \
+  jupyter nbconvert --to notebook --execute notebooks/figure2_benchmarks.ipynb --output figure2c_executed.ipynb
+```
+
+The last cell draws the figure. See `local_outputs/figure2c/` for PNG, PDF, mean scores, ranks and per-target measurements. Set `PERTVC_FIG2C_OUT` to change the destination.
+
+### Train and save all eight models
+
+The [driver](figure2c.py) accepts `download`, `train`, `predict`, `score` and `all`. Use Python 3.12 with CUDA, two visible GPUs for scFoundation, base R with `Rscript` on PATH and a high-memory host. Use a trusted environment for the upstream code and checkpoints. The [public H1 dataset](https://huggingface.co/datasets/tevng/PertVCDataset) is available without signing in.
+
+```bash
+uv sync --locked --python 3.12 --extra figure2
+source .venv/bin/activate
+python reproduce/figure2/figure2c.py download
+```
+
+The download writes `local_inputs/figure2c/H1/train.h5ad` (213,636 cells), `H1/test.h5ad` (201,058 cells), three metadata files under `H1/`, and `features.pt`. It verifies the downloaded bytes and writes `H1/split.toml` for the local training file. For a specific Hub commit pass `--revision`. The two H5AD files use 18,080 genes and have disjoint cells and perturbation targets. Arc releases the [2025 H1 source data](https://arcinstitute.org/tools/virtualcellatlas) under CC0 1.0. Consult the dataset card for embedding and feature provenance.
+
+Put [scGPT-human](../scgpt/README.md), [STAMP](../stamp/README.md), [scFoundation](../scfoundation/README.md), `models.ckpt` and [gene2go_all.pkl](../gears/README.md) inside the assets directory. Keep the same versions for training and prediction. The H1 files already contain the STATE embeddings.
+
+```bash
+export PERTVC_FIG2_ASSETS="$PWD/local_inputs/figure2_assets"
+export CUDA_VISIBLE_DEVICES=0,1
+python reproduce/figure2/figure2c.py train
+python reproduce/figure2/figure2c.py predict
+python reproduce/figure2/figure2c.py score
+```
+
+Alternatively, use `python reproduce/figure2/figure2c.py all` after downloading. Each phase accepts `--data`, `--assets`, `--out` and a subset such as `--methods ContextMean Linear`. The training phase saves a complete directory for each method before the next model starts. A repeat train command verifies and skips completed models. Specify a fresh output directory to retrain. To reuse an H1-only final checkpoint, pass `--pertvc-checkpoint /path/to/final.ckpt` during training. The public multi-context PertVC checkpoint has a different training history.
+
+| Under `local_outputs/figure2c_run/` | Contents |
+| --- | --- |
+| `weights/<method>/` | Fitted parameters, required auxiliary files and a split and checksum manifest |
+| `predictions/<method>/adata_pred.h5ad` | Generated expression on the original test axes, including unchanged test controls |
+| `metrics/<method>/` | `per_target.csv` and `scores.tsv` |
+
+The notebook can start at any of the same phases. Set `PERTVC_FIG2C_START` to `download`, `train`, `predict`, `score` or `plot` before starting the kernel. For example, after a CLI training run use `predict` to load weights, predict, score and draw the figure. Use `PERTVC_FIG2C_DATA`, `PERTVC_FIG2C_RUN` and `PERTVC_H1_CHECKPOINT` to override the data directory, model run directory and initial H1 checkpoint. The default plot uses the included table. After a CLI run, set `PERTVC_FIG2C_RUN` and use `plot` to draw the scores from that run. Select a new run directory or move existing prediction or metric folders before repeating their stages. Full-size scoring needs enough RAM for several dense 201,058 × 18,080 matrices.
+
+### Test the H1 workflow
+
+With the benchmark environment active, run `python -m unittest discover -s tests -p 'test_figure2*.py'`. To check one model's save and reload path, run `python -m unittest tests.test_figure2c.Figure2cTest.test_reload_without_training_file`. The test removes the synthetic training file from the input directory before predicting, then checks that all predicted values equal the training mean and controls are unchanged.
+
+## Reduced-scale Figure 2c–e benchmark
+
+Run every method shown in panels 2c–e on a seeded sample of the H1 and Norman benchmarks. Each Norman fit is scored on three held-out subsets defined by the number of constituent single-gene conditions seen in training. [Notebook](https://github.com/xCompass-AI/PertVC/blob/03ccbed92afd769fc5f6f6d0d5153748d1accc9d/notebooks/figure2_benchmarks.ipynb)
+
+The following commands use the earlier sample notebook. To save it under a separate name, run this command from the root of a Git checkout with the project history.
+
+```sh
+git show 03ccbed92afd769fc5f6f6d0d5153748d1accc9d:notebooks/figure2_benchmarks.ipynb > notebooks/figure2_sample.ipynb
+```
 
 ## Prepare the inputs
 
@@ -37,7 +92,7 @@ From this checkout, run the commands below with Python 3.12, CUDA and base R. By
 uv sync --locked --python 3.12 --extra figure2
 source .venv/bin/activate
 Rscript --version
-jupyter nbconvert --to notebook --execute notebooks/figure2_benchmarks.ipynb \
+jupyter nbconvert --to notebook --execute notebooks/figure2_sample.ipynb \
   --output figure2_executed.ipynb --ExecutePreprocessor.timeout=7200
 ```
 
@@ -49,7 +104,7 @@ With an existing set of predictions, run the same notebook using the prepared co
 export PERTVC_FIG2_INPUTS=/path/to/inputs
 export PERTVC_FIG2_PREDICTIONS=/path/to/completed-run
 unset PERTVC_FIG2_RUN
-jupyter nbconvert --to notebook --execute notebooks/figure2_benchmarks.ipynb \
+jupyter nbconvert --to notebook --execute notebooks/figure2_sample.ipynb \
   --output figure2_rescored.ipynb --ExecutePreprocessor.timeout=7200
 ```
 

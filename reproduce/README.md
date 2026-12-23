@@ -1,6 +1,6 @@
 # Reproduce the baseline models
 
-Run the notebook for all eight baselines and PertVC, including H1 single, H1 multi and the three Norman combination subsets. It exports the measured scores and mean ranks, then plots panels 2c–e. [Figure 2 run guide](figure2/README.md) · [Notebook](../notebooks/figure2_benchmarks.ipynb)
+Use the [Figure 2c notebook](../notebooks/figure2_benchmarks.ipynb) for H1 scores and ranks across 150 test targets. The [reduced-scale notebook](https://github.com/xCompass-AI/PertVC/blob/03ccbed92afd769fc5f6f6d0d5153748d1accc9d/notebooks/figure2_benchmarks.ipynb) covers H1 single, H1 multi and the three Norman combination subsets. See the [Figure 2c run guide](figure2/README.md) for training and evaluation on H1.
 
 Run from the repository root. Install all baseline adapters with `uv sync --locked --python 3.12 --extra reproduce`, or choose one model extra. Each model guide lists its inputs, any required weights and the prediction command.
 

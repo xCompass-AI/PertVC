@@ -13,11 +13,14 @@ from ..utils.gears import GEARSObjective, coexpression_graph, ontology_graph
 
 
 class GraphResponse(nn.Module):
-    def __init__(self, data, panel, args):
+    def __init__(self, data, panel, args, *, graph=None):
         super().__init__()
         self.target_index = {g: i for i, g in enumerate(data.target_genes)}
-        fit = data.fit.obs.partition.isin(["train", "control"]).to_numpy()
-        edges, weights = coexpression_graph(data.fit.X[fit][:, panel])
+        if graph is None:
+            fit = data.fit.obs.partition.isin(["train", "control"]).to_numpy()
+            edges, weights = coexpression_graph(data.fit.X[fit][:, panel])
+        else:
+            edges, weights = graph
         self.register_buffer("edges", edges)
         self.register_buffer("weights", weights)
         go, go_weights = ontology_graph(args.gene2go, data.target_genes)

@@ -4,7 +4,7 @@ The [pretrained checkpoint](https://huggingface.co/tevng/PertVC/blob/main/pertvc
 
 ## Environment
 
-Run the commands from the repository root with `uv` and Python 3.12. For the Figure 2 benchmark, use a CUDA GPU and put base R's `Rscript` on `PATH` for the single-gene Linear baseline.
+Run the commands from the repository root with `uv` and Python 3.12. Training all Figure 2c models requires two CUDA GPUs for scFoundation and base R's `Rscript` on `PATH` for the Linear baseline.
 
 ```sh
 uv sync --locked --python 3.12 --extra figure2
@@ -12,17 +12,16 @@ uv sync --locked --python 3.12 --extra figure2
 
 The `figure2` extra includes the notebook, preprocessing, training and scoring dependencies. Use `--extra reproduce` for the baseline suite and scoring tools. For one baseline, use its extra, such as `--extra gears`, and add `--extra metrics` to score its predictions.
 
-## Run the Figure 2 benchmark
+## Reproduce Figure 2c on CPU
 
-Prepare the H1, Jurkat, Replogle and Norman datasets, the gene priors and the pretrained model assets. Set the paths from the run guide, then execute the notebook. [Input files and setup](reproduce/figure2/README.md)
+Run [the H1 notebook](notebooks/figure2_benchmarks.ipynb) to calculate scores and ranks on 150 held-out targets. The included per-target results and split table are sufficient. The notebook exports a PNG, a PDF and three TSV tables under `local_outputs/figure2c/`. See the [Figure 2 guide](reproduce/figure2/README.md) to download the H1 train and test files, fit all eight models, reload their weights and score predictions with [figure2c.py](reproduce/figure2/figure2c.py).
 
 ```sh
-uv run --locked --extra figure2 jupyter nbconvert --to notebook --execute \
-  notebooks/figure2_benchmarks.ipynb --output figure2_executed.ipynb \
-  --ExecutePreprocessor.timeout=7200
+uv run --no-project --python 3.11 --with numpy --with 'pandas<3' --with matplotlib --with ipykernel --with nbconvert \
+  jupyter nbconvert --to notebook --execute notebooks/figure2_benchmarks.ipynb --output figure2c_executed.ipynb
 ```
 
-The notebook reports six metrics for PertVC and the baselines on a fixed sample of real data with short training runs. It covers H1 alone, H1 with four additional cell lines and three Norman combination subsets. Each run writes measured scores, per-target results, mean ranks and `figure2_benchmarks.png` under `local_outputs/figure2-*/`. [View the results](notebooks/figure2_benchmarks.ipynb) · [Baseline guides](reproduce/README.md)
+The earlier [reduced-scale notebook](https://github.com/xCompass-AI/PertVC/blob/03ccbed92afd769fc5f6f6d0d5153748d1accc9d/notebooks/figure2_benchmarks.ipynb) and its [run guide](https://github.com/xCompass-AI/PertVC/blob/03ccbed92afd769fc5f6f6d0d5153748d1accc9d/reproduce/figure2/README.md) cover panels 2c–e.
 
 ## Train PertVC on a prepared split
 

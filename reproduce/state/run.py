@@ -28,6 +28,10 @@ def main():
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--one-epoch", action="store_true", help="One final epoch without validation"
+    )
+    parser.add_argument("--train-only", action="store_true")
     args = parser.parse_args()
     if min(args.steps, args.cells, args.batch_size) < 1 or args.workers < 0:
         parser.error("Specify positive training dimensions and nonnegative workers")
@@ -78,19 +82,68 @@ def main():
             "wandb_track": False,
         }
     )
-    run_tx_train(cfg)
+    if args.one_epoch:
+        if targets["val"]:
+            parser.error("--one-epoch expects the pooled H1 holdout")
+        train_epoch(cfg)
+    else:
+        run_tx_train(cfg)
+    if args.train_only:
+        return
+    predict_state(cohort, out / "model", features, out, args.seed)
+
+
+def train_epoch(cfg):
+    """Restrict the upstream step-based trainer to one epoch in this process."""
+    from unittest.mock import patch
+
+    import lightning.pytorch as pl
+    from state.tx import utils
+
+    cfg.training.update({"max_steps": -1, "max_epochs": 1, "val_freq": 2000})
+    original = pl.Trainer.__init__
+
+    def init(self, *args, **kwargs):
+        kwargs.update(
+            max_epochs=1, max_steps=-1, limit_val_batches=0, num_sanity_val_steps=0
+        )
+        original(self, *args, **kwargs)
+
+    def callbacks(output_dir, name, val_freq, *args, **kwargs):
+        return [
+            pl.callbacks.ModelCheckpoint(
+                dirpath=str(Path(output_dir) / name / "checkpoints"),
+                monitor=None,
+                save_top_k=0,
+                save_last=True,
+                every_n_train_steps=val_freq,
+            )
+        ]
+
+    with (
+        patch.object(pl.Trainer, "__init__", init),
+        patch.object(utils, "get_checkpoint_callbacks", callbacks),
+    ):
+        run_tx_train(cfg)
+
+
+def predict_state(
+    cohort, model_dir, features, out, seed, *, reference_file="adata_real.h5ad"
+):
+    targets = json.loads((cohort / "targets.json").read_text())
+    vectors = torch.load(features, map_location="cpu", weights_only=True)
     saved = torch.load(
-        out / "model/pert_onehot_map.pt", map_location="cpu", weights_only=True
+        model_dir / "pert_onehot_map.pt", map_location="cpu", weights_only=True
     )
     for target in targets["test"]:
         if target not in saved or not torch.equal(saved[target], vectors[target]):
             raise ValueError(f"STATE inference feature map differs for {target}")
-    reference = ad.read_h5ad(cohort / "adata_real.h5ad")
+    reference = ad.read_h5ad(cohort / reference_file)
     controls = reference.obs.target_gene == CONTROL
     # Simulate from observed controls. Fill treated input rows with sampled
     # controls so observed post-perturbation expression cannot enter inference.
     rows = np.arange(reference.n_obs)
-    rows[~controls] = np.random.default_rng(args.seed).choice(
+    rows[~controls] = np.random.default_rng(seed).choice(
         rows[controls], size=(~controls).sum()
     )
     query = ad.AnnData(
@@ -104,11 +157,13 @@ def main():
         query.write_h5ad(input_path)
         subprocess.run(
             [
-                str(Path(sys.executable).with_name("state")),
+                sys.executable,
+                "-m",
+                "state",
                 "tx",
                 "infer",
                 "--model-dir",
-                str(out / "model"),
+                str(model_dir),
                 "--adata",
                 str(input_path),
                 "--output",
@@ -124,7 +179,7 @@ def main():
                 "--control-pert",
                 CONTROL,
                 "--seed",
-                str(args.seed),
+                str(seed),
             ],
             check=True,
         )

@@ -63,13 +63,16 @@ class DecoderFeatures(nn.Module):
 
 
 class FoundationGEARS(nn.Module):
-    def __init__(self, args, data, panel, vocabulary):
+    def __init__(self, args, data, panel, vocabulary, *, graph=None):
         super().__init__()
         genes = data.genes[panel]
         targets = data.target_genes
         self.target_index = {gene: i for i, gene in enumerate(targets)}
-        fit_rows = np.flatnonzero(data.fit.obs.partition.isin(["train", "control"]))
-        edges, weights = coexpression_graph(data.fit.X[fit_rows][:, panel])
+        if graph is None:
+            fit_rows = np.flatnonzero(data.fit.obs.partition.isin(["train", "control"]))
+            edges, weights = coexpression_graph(data.fit.X[fit_rows][:, panel])
+        else:
+            edges, weights = graph
         self.register_buffer("edges", edges)
         self.register_buffer("edge_weights", weights)
         go, go_weights = ontology_graph(args.gene2go, targets)
