@@ -12,9 +12,11 @@ uv sync --locked --python 3.12 --extra figure2
 
 The `figure2` extra includes the notebook, preprocessing, training and scoring dependencies. Use `--extra reproduce` for the baseline suite and scoring tools. For one baseline, use its extra, such as `--extra gears`, and add `--extra metrics` to score its predictions.
 
-## Reproduce Figure 2c on CPU
+## Reproduce Figure 2c
 
-Run [the H1 notebook](notebooks/figure2_benchmarks.ipynb) to calculate scores and ranks on 150 held-out targets. The included per-target results and split table are sufficient. The notebook exports a PNG, a PDF and three TSV tables under `local_outputs/figure2c/`. See the [Figure 2 guide](reproduce/figure2/README.md) to download the H1 train and test files, fit all eight models, reload their weights and score predictions with [figure2c.py](reproduce/figure2/figure2c.py).
+Open [the H1 notebook](notebooks/figure2_benchmarks.ipynb) to view the measured scores and ranks on 150 held-out targets. Follow the [Figure 2 guide](notebooks/figure2/README.md) to download the H1 train and test files, fit all eight models, reload their weights and score predictions with [figure2c.py](notebooks/figure2/figure2c.py).
+
+After scoring, run the notebook on CPU to plot the per-target results from `local_outputs/figure2c_run/metrics/`. Set `PERTVC_FIG2C_RUN` if you chose a different run directory. The notebook writes a PNG, a PDF and three TSV tables to `local_outputs/figure2c/`. Generated results stay out of Git.
 
 ```sh
 uv run --no-project --python 3.11 --with numpy --with 'pandas<3' --with matplotlib --with ipykernel --with nbconvert \

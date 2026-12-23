@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from reproduce.figure2 import ROSTER
+from notebooks.figure2 import ROSTER
 
 DATASET = "tevng/PertVCDataset"
 METHODS = ROSTER["H1 single"]
@@ -35,7 +35,7 @@ FILES = {
     "PertVC": ["model/final.ckpt"],
 }
 BATCH = {"GEARS": 32, "scGPT": 32, "scFoundation": 2}
-MODULE = "reproduce.figure2.figure2c"
+MODULE = "notebooks.figure2.figure2c"
 
 
 def read(path):
@@ -71,12 +71,19 @@ def validate_split(path):
 def download(args):
     from huggingface_hub import snapshot_download
 
+    paths = [
+        "features.pt",
+        "H1/summary.json",
+        "H1/targets.json",
+        "H1/train.h5ad",
+        "H1/test.h5ad",
+    ]
     src = Path(
         snapshot_download(
             repo_id=args.dataset,
             repo_type="dataset",
             revision=args.revision,
-            allow_patterns=["H1/*", "features.pt", "SHA256SUMS"],
+            allow_patterns=[*paths, "SHA256SUMS"],
             max_workers=2,
         )
     )
@@ -86,16 +93,9 @@ def download(args):
             line.split() for line in (src / "SHA256SUMS").read_text().splitlines()
         )
     }
-    paths = [
-        "features.pt",
-        "H1/summary.json",
-        "H1/targets.tsv",
-        "H1/targets.json",
-        "H1/train.h5ad",
-        "H1/test.h5ad",
-    ]
-    if set(paths) != set(expected):
+    if not set(paths).issubset(expected):
         raise ValueError("Incomplete H1 dataset manifest")
+    expected = {name: expected[name] for name in paths}
     if args.data.exists():
         raise FileExistsError(
             f"Choose a new --data directory or use the existing data: {args.data}"
@@ -313,7 +313,7 @@ def main(argv=None):
     if args.action.startswith("_"):
         if len(args.methods) != 1 or args.stage is None:
             cli.error("Internal workers require one method and an output stage.")
-        from reproduce.figure2 import h1_models
+        from notebooks.figure2 import h1_models
 
         return getattr(h1_models, args.action[1:])(args, args.methods[0], split)
     if args.workers < 0 or len(set(args.methods)) != len(args.methods):

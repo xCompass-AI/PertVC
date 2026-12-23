@@ -1,6 +1,6 @@
 # Reproduce PerturbMean
 
-PerturbMean predicts a held-out H1 perturbation from its observed effects in other cell lines, as in Figure 2d. Install the base Python dependencies with `uv sync --locked --python 3.12 --extra perturbmean`. Prepare the H1 cohort and the four source H5AD files on the same log-expression scale and gene panel. [Figure 2 input guide](../figure2/README.md)
+PerturbMean predicts a held-out H1 perturbation from its observed effects in other cell lines, as in Figure 2d. Install the base Python dependencies with `uv sync --locked --python 3.12 --extra perturbmean`. Prepare the H1 cohort and the four source H5AD files on the same log-expression scale and gene panel. [Figure 2 input guide](../../notebooks/figure2/README.md)
 
 ```bash
 inputs=/path/to/inputs

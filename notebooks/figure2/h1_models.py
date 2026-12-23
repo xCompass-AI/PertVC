@@ -13,7 +13,7 @@ import torch
 from scipy import sparse
 from torch import distributed as dist
 
-from reproduce.figure2.figure2c import BATCH, read
+from notebooks.figure2.figure2c import BATCH, read
 from reproduce.utils.benchmark import Benchmark, expression
 from reproduce.utils.expression import CONTROL, write_predictions
 
@@ -56,6 +56,8 @@ def fitting_data(path, split):
 
 
 def fit_linear(cohort, split, stage):
+    from importlib.resources import files
+
     from reproduce.linear.run import training_profiles
 
     with TemporaryDirectory(dir=stage) as tmp:
@@ -76,7 +78,7 @@ def fit_linear(cohort, split, stage):
             [
                 "Rscript",
                 "--vanilla",
-                Path(__file__).resolve().parents[1] / "linear/fit.R",
+                files("reproduce.linear") / "fit.R",
             ],
             cwd=work,
             check=True,
@@ -559,7 +561,7 @@ def predict(args, name, split):
 
 
 def score(args, name, split):
-    from reproduce.figure2.experiment import score as evaluate
+    from notebooks.figure2.experiment import score as evaluate
 
     def clean(path):
         a = ad.read_h5ad(path)

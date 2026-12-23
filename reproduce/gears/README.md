@@ -1,6 +1,6 @@
 # Reproduce GEARS
 
-For the three Figure 2 settings, the notebook calls `python -m reproduce.gears.figure2` with a prepared cohort, a GEARS `--gene2go` annotation and a fresh `--output`. It uses the upstream GEARS network, supports combination labels, and pairs each training sample with a control from its source context. [Figure 2 run guide](../figure2/README.md)
+For the three Figure 2 settings, the notebook calls `python -m reproduce.gears.figure2` with a prepared cohort, a GEARS `--gene2go` annotation and a fresh `--output`. It uses the upstream GEARS network, supports combination labels, and pairs each training sample with a control from its source context. [Figure 2 run guide](../../notebooks/figure2/README.md)
 
 This adapter runs cell-gears 0.1.2 on a single-cell-type, single-gene holdout. Run the commands below from the PertVC repository root. [Upstream GEARS](https://github.com/snap-stanford/GEARS)
 

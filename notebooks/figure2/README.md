@@ -2,7 +2,7 @@
 
 ## Figure 2c · H1
 
-Open [the Figure 2c notebook](../../notebooks/figure2_benchmarks.ipynb) and leave `start_at` set to `plot` to redraw the six metrics and mean ranks from the [measurements](h1_150_per_target.tsv) and [target assignments](h1_150_targets.tsv). The CPU path uses Python 3.11, NumPy, pandas, Matplotlib, ipykernel and nbconvert. Run from the repository root.
+Open [the Figure 2c notebook](../figure2_benchmarks.ipynb) to view the saved results. To redraw the figure on CPU, first run the scoring phase below and leave `start_at` set to `plot`. The notebook reads `metrics/<method>/per_target.csv` from the run directory. With no local scores it displays setup instructions. Run the following command from the repository root.
 
 ```bash
 uv run --no-project --python 3.11 --with numpy --with 'pandas<3' --with matplotlib --with ipykernel --with nbconvert \
@@ -18,22 +18,22 @@ The [driver](figure2c.py) accepts `download`, `train`, `predict`, `score` and `a
 ```bash
 uv sync --locked --python 3.12 --extra figure2
 source .venv/bin/activate
-python reproduce/figure2/figure2c.py download
+python notebooks/figure2/figure2c.py download
 ```
 
-The download writes `local_inputs/figure2c/H1/train.h5ad` (213,636 cells), `H1/test.h5ad` (201,058 cells), three metadata files under `H1/`, and `features.pt`. It verifies the downloaded bytes and writes `H1/split.toml` for the local training file. For a specific Hub commit pass `--revision`. The two H5AD files use 18,080 genes and have disjoint cells and perturbation targets. Arc releases the [2025 H1 source data](https://arcinstitute.org/tools/virtualcellatlas) under CC0 1.0. Consult the dataset card for embedding and feature provenance.
+The download writes `local_inputs/figure2c/H1/train.h5ad` (213,636 cells), `H1/test.h5ad` (201,058 cells), `H1/targets.json`, `H1/summary.json`, and `features.pt`. It verifies the downloaded bytes and writes `H1/split.toml` for the local training file. For a specific Hub commit pass `--revision`. The two H5AD files use 18,080 genes and have disjoint cells and perturbation targets. Arc releases the [2025 H1 source data](https://arcinstitute.org/tools/virtualcellatlas) under CC0 1.0. Consult the dataset card for embedding and feature provenance.
 
-Put [scGPT-human](../scgpt/README.md), [STAMP](../stamp/README.md), [scFoundation](../scfoundation/README.md), `models.ckpt` and [gene2go_all.pkl](../gears/README.md) inside the assets directory. Keep the same versions for training and prediction. The H1 files already contain the STATE embeddings.
+Put [scGPT-human](../../reproduce/scgpt/README.md), [STAMP](../../reproduce/stamp/README.md), [scFoundation](../../reproduce/scfoundation/README.md), `models.ckpt` and [gene2go_all.pkl](../../reproduce/gears/README.md) inside the assets directory. Keep the same versions for training and prediction. The H1 files already contain the STATE embeddings.
 
 ```bash
 export PERTVC_FIG2_ASSETS="$PWD/local_inputs/figure2_assets"
 export CUDA_VISIBLE_DEVICES=0,1
-python reproduce/figure2/figure2c.py train
-python reproduce/figure2/figure2c.py predict
-python reproduce/figure2/figure2c.py score
+python notebooks/figure2/figure2c.py train
+python notebooks/figure2/figure2c.py predict
+python notebooks/figure2/figure2c.py score
 ```
 
-Alternatively, use `python reproduce/figure2/figure2c.py all` after downloading. Each phase accepts `--data`, `--assets`, `--out` and a subset such as `--methods ContextMean Linear`. The training phase saves a complete directory for each method before the next model starts. A repeat train command verifies and skips completed models. Specify a fresh output directory to retrain. To reuse an H1-only final checkpoint, pass `--pertvc-checkpoint /path/to/final.ckpt` during training. The public multi-context PertVC checkpoint has a different training history.
+Alternatively, use `python notebooks/figure2/figure2c.py all` after downloading. Each phase accepts `--data`, `--assets`, `--out` and a subset such as `--methods ContextMean Linear`. The training phase saves a complete directory for each method before the next model starts. A repeat train command verifies and skips completed models. Specify a fresh output directory to retrain. To reuse an H1-only final checkpoint, pass `--pertvc-checkpoint /path/to/final.ckpt` during training. The public multi-context PertVC checkpoint has a different training history.
 
 | Under `local_outputs/figure2c_run/` | Contents |
 | --- | --- |
@@ -41,7 +41,7 @@ Alternatively, use `python reproduce/figure2/figure2c.py all` after downloading.
 | `predictions/<method>/adata_pred.h5ad` | Generated expression on the original test axes, including unchanged test controls |
 | `metrics/<method>/` | `per_target.csv` and `scores.tsv` |
 
-The notebook can start at any of the same phases. Set `PERTVC_FIG2C_START` to `download`, `train`, `predict`, `score` or `plot` before starting the kernel. For example, after a CLI training run use `predict` to load weights, predict, score and draw the figure. Use `PERTVC_FIG2C_DATA`, `PERTVC_FIG2C_RUN` and `PERTVC_H1_CHECKPOINT` to override the data directory, model run directory and initial H1 checkpoint. The default plot uses the included table. After a CLI run, set `PERTVC_FIG2C_RUN` and use `plot` to draw the scores from that run. Select a new run directory or move existing prediction or metric folders before repeating their stages. Full-size scoring needs enough RAM for several dense 201,058 × 18,080 matrices.
+The notebook can start at any of the same phases. Set `PERTVC_FIG2C_START` to `download`, `train`, `predict`, `score` or `plot` before starting the kernel. For example, after a CLI training run use `predict` to load weights, predict, score and draw the figure. Use `PERTVC_FIG2C_DATA`, `PERTVC_FIG2C_RUN` and `PERTVC_H1_CHECKPOINT` to override the data directory, model run directory and initial H1 checkpoint. The default run directory is `local_outputs/figure2c_run/`. Generated tables are ignored by Git. Select a new run directory or move existing prediction or metric folders before repeating their stages. Full-size scoring needs enough RAM for several dense 201,058 × 18,080 matrices.
 
 ### Test the H1 workflow
 
@@ -51,10 +51,13 @@ With the benchmark environment active, run `python -m unittest discover -s tests
 
 Run every method shown in panels 2c–e on a seeded sample of the H1 and Norman benchmarks. Each Norman fit is scored on three held-out subsets defined by the number of constituent single-gene conditions seen in training. [Notebook](https://github.com/xCompass-AI/PertVC/blob/03ccbed92afd769fc5f6f6d0d5153748d1accc9d/notebooks/figure2_benchmarks.ipynb)
 
+The optional legacy script `audit.py` uses `paper_bars.csv` to compare sample ranks with bar lengths in pixels and rank bands from the published figure. The H1 notebook computes all scores and ranks from model predictions independently of this file.
+
 The following commands use the earlier sample notebook. To save it under a separate name, run this command from the root of a Git checkout with the project history.
 
 ```sh
-git show 03ccbed92afd769fc5f6f6d0d5153748d1accc9d:notebooks/figure2_benchmarks.ipynb > notebooks/figure2_sample.ipynb
+git show 03ccbed92afd769fc5f6f6d0d5153748d1accc9d:notebooks/figure2_benchmarks.ipynb |
+  sed -e 's/reproduce\.figure2/notebooks.figure2/g' -e 's|../reproduce/figure2/|figure2/|g' > notebooks/figure2_sample.ipynb
 ```
 
 ## Prepare the inputs
@@ -69,7 +72,7 @@ Set these paths on a CUDA host. Keep the raw counts and model weights outside Gi
 | `PERTVC_EMBEDDINGS` | `NCBI_UniProt.pt`, `depmap_crispr_gene_effect.safetensors`, `ESM2_pert_features.pt` |
 | `PERTVC_FIG2_ASSETS` | Directories or symlinks named `SE-600M`, `scGPT-human`, `STAMP`, `scFoundation`, plus `models.ckpt` and `gene2go_all.pkl` |
 
-Use the original scGPT checkpoint, vocabulary and configuration together in `scGPT-human/`. The scFoundation weights must be the released multi-branch checkpoint. The preprocessing guide lists the SE-600M files, and the adapter guides describe the upstream releases. [SE-600M](../../data_preprocess/README.md) · [scGPT](../scgpt/README.md) · [scFoundation](../scfoundation/README.md) · [STAMP](../stamp/README.md) · [GEARS](../gears/README.md)
+Use the original scGPT checkpoint, vocabulary and configuration together in `scGPT-human/`. The scFoundation weights must be the released multi-branch checkpoint. The preprocessing guide lists the SE-600M files, and the adapter guides describe the upstream releases. [SE-600M](../../data_preprocess/README.md) · [scGPT](../../reproduce/scgpt/README.md) · [scFoundation](../../reproduce/scfoundation/README.md) · [STAMP](../../reproduce/stamp/README.md) · [GEARS](../../reproduce/gears/README.md)
 
 ```bash
 export PERTVC_RAW="$PWD/data/raw"

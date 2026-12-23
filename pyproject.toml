@@ -54,7 +54,7 @@ pertvc-metrics = "pertvc.metrics.calculate_metrics:main"
 pertvc-drf = "pertvc.metrics.run_local_pipeline:main"
 
 [tool.setuptools.packages.find]
-include = ["pertvc", "pertvc.*", "reproduce", "reproduce.*"]
+include = ["pertvc", "pertvc.*", "reproduce", "reproduce.*", "notebooks", "notebooks.figure2"]
 
 [tool.setuptools.package-data]
 "pertvc.configs" = ["*.toml"]
@@ -63,7 +63,7 @@ include = ["pertvc", "pertvc.*", "reproduce", "reproduce.*"]
 "reproduce.gears" = ["README.md"]
 "reproduce.contextmean" = ["README.md"]
 "reproduce.perturbmean" = ["README.md"]
-"reproduce.figure2" = ["paper_bars.csv", "README.md"]
+"notebooks.figure2" = ["paper_bars.csv", "README.md"]
 "reproduce.scgpt" = ["README.md"]
 "reproduce.scfoundation" = ["README.md"]
 "reproduce.stamp" = ["README.md"]

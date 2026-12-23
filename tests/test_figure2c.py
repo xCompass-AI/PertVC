@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from reproduce.figure2.figure2c import main, validate_split
-from reproduce.figure2.h1_models import training_pairs
+from notebooks.figure2.figure2c import main, validate_split
+from notebooks.figure2.h1_models import training_pairs
 from reproduce.utils.expression import CONTROL
 
 
@@ -114,6 +114,7 @@ class Figure2cTest(unittest.TestCase):
         dest = self.path / "downloaded"
         with patch.dict(sys.modules, {"huggingface_hub": hub}):
             main(["download", "--data", str(dest)])
+            self.assertFalse((dest / "H1/targets.tsv").exists())
             cfg = tomllib.loads((dest / "H1/split.toml").read_text())
             self.assertEqual(Path(cfg["datasets"]["full"]), dest / "H1/train.h5ad")
             self.assertEqual(cfg["fewshot"]["full.ARC_H1"]["test"], self.split["test"])
@@ -128,13 +129,15 @@ class Figure2cTest(unittest.TestCase):
     def test_two_rank_command(self):
         from types import SimpleNamespace
 
-        from reproduce.figure2.figure2c import command
+        from notebooks.figure2.figure2c import command
 
         args = SimpleNamespace(
             data=self.path, assets=self.path, out=self.path, device="cuda", workers=0
         )
         train = command(args, "_train", "scFoundation", self.path)
         predict = command(args, "_predict", "scFoundation", self.path)
+        for args in (train, predict):
+            self.assertIn("notebooks.figure2.figure2c", args)
         self.assertIn("--nproc-per-node=2", train)
         self.assertIn("torch.distributed.run", train)
         self.assertNotIn("torch.distributed.run", predict)

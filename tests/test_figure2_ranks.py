@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from reproduce.figure2 import METRICS, ROSTER
-from reproduce.figure2.audit import compare
+from notebooks.figure2 import METRICS, ROSTER
+from notebooks.figure2.audit import compare
 
 
 class FigureRanksTest(unittest.TestCase):
